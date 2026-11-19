@@ -3,7 +3,7 @@ import { Select } from 'ol/interaction'
 import { transformExtent } from 'ol/proj'
 import VectorSource from 'ol/source/Vector'
 import VectorLayer from 'ol/layer/Vector'
-import { GEOJSON_READ_OPTIONS } from './constants'
+import { geoJSONOptions } from './constants'
 import loadGeoJSON from './loadGeoJSON'
 
 const pointCollection = {
@@ -67,7 +67,7 @@ describe('helpers > loadGeoJSON', function () {
   it('constrains the view to the bbox when the FeatureCollection is empty', function () {
     const bbox = [-91.05, 47.96, -90.97, 48.01]
     loadGeoJSON({ map, source, select, data: { type: 'FeatureCollection', bbox, features: [] } })
-    const expected = transformExtent(bbox, GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const expected = transformExtent(bbox, geoJSONOptions(map).dataProjection, geoJSONOptions(map).featureProjection)
     expect(map.get('subjectExtent')).to.deep.equal(expected)
     expect(map.getLayers().getArray().some(layer => layer.get('extentMask'))).to.equal(true)
     expect(select.getFeatures().getLength()).to.equal(0)
@@ -104,7 +104,7 @@ describe('helpers > loadGeoJSON', function () {
       ]
     }
     loadGeoJSON({ map, source, select, data })
-    const expected = transformExtent(bbox, GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const expected = transformExtent(bbox, geoJSONOptions(map).dataProjection, geoJSONOptions(map).featureProjection)
     expect(map.get('subjectExtent')).to.deep.equal(expected)
     expect(map.getLayers().getArray().some(layer => layer.get('extentMask'))).to.equal(true)
   })
@@ -116,7 +116,7 @@ describe('helpers > loadGeoJSON', function () {
       bbox,
       features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [-91.0, 47.98] }, properties: {} }]
     }
-    const expected = transformExtent(bbox, GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const expected = transformExtent(bbox, geoJSONOptions(map).dataProjection, geoJSONOptions(map).featureProjection)
     expect(loadGeoJSON({ map, source, select, data })).to.deep.equal(expected)
   })
 

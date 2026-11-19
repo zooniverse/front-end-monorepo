@@ -15,8 +15,9 @@ export function isPixelNearPointCenter({
 
 // After normalization a canonical X may not match the on-screen world copy; return all candidates.
 export function getFeaturePixelsAcrossWorldCopies(map, coord) {
-  const extent = map.getView().getProjection().getExtent()
-  const worldWidth = extent ? extent[2] - extent[0] : 0
+  const projection = map.getView().getProjection()
+  const extent = projection.getExtent()
+  const worldWidth = extent && projection.canWrapX() ? extent[2] - extent[0] : 0
   const offsets = worldWidth > 0 ? [-worldWidth, 0, worldWidth] : [0]
   return offsets
     .map(offset => map.getPixelFromCoordinate([coord[0] + offset, coord[1]]))

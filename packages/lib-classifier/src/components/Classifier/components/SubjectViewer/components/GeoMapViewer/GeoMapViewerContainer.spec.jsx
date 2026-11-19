@@ -43,6 +43,24 @@ describe('Component > GeoMapViewerContainer > storeMapper', function () {
     expect(result.tileLayers).to.deep.equal(tileLayers)
   })
 
+  it('forwards projection from subject_viewer_config', function () {
+    const store = buildStore({
+      workflows: {
+        active: {
+          configuration: {
+            subject_viewer: 'geoMap',
+            subject_viewer_config: { projection: 'EPSG:3031' }
+          }
+        }
+      }
+    })
+    expect(storeMapper(store).projection).to.equal('EPSG:3031')
+  })
+
+  it('leaves projection undefined when subject_viewer_config has none', function () {
+    expect(storeMapper(buildStore()).projection).to.equal(undefined)
+  })
+
   it('returns an empty tileLayers array when subject_viewer_config has no tile_layers', function () {
     const result = storeMapper(buildStore())
     expect(result.tileLayers).to.deep.equal([])

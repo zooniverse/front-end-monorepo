@@ -6,6 +6,7 @@ import { defaults as defaultInteractions } from 'ol/interaction/defaults'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
 
+import { DEFAULT_VIEW_PROJECTION } from '../helpers/constants'
 import createOverlayLayer from '../helpers/createOverlayLayer'
 import createTileLayer from '../helpers/createTileLayer'
 
@@ -19,7 +20,7 @@ export function isUsableOverlayDescriptor(descriptor) {
   return false
 }
 
-export default function useOLMap(containerRef, tileLayers = [], overlayLayers = [], activeLayerIndex = 0) {
+export default function useOLMap(containerRef, tileLayers = [], overlayLayers = [], projection = DEFAULT_VIEW_PROJECTION, activeLayerIndex = 0) {
   const [state, setState] = useState({ map: null, source: null, layer: null, scaleLine: null, overlays: [] })
   const [baseLayer, setBaseLayer] = useState(null)
   const { map } = state
@@ -37,7 +38,7 @@ export default function useOLMap(containerRef, tileLayers = [], overlayLayers = 
     const map = new Map({
       target: containerRef.current,
       layers: [...overlayOlLayers, layer],
-      view: new View({ center: [0, 0], zoom: 0 }),
+      view: new View({ projection, center: [0, 0], zoom: 0 }),
       controls: defaultControls({ zoom: false }).extend([scaleLine]),
       // The container's tabindex would otherwise make OL gate drag-pan and wheel-zoom behind focus.
       interactions: defaultInteractions({ onFocusOnly: false })
@@ -49,7 +50,7 @@ export default function useOLMap(containerRef, tileLayers = [], overlayLayers = 
       map.setTarget(undefined)
       setState({ map: null, source: null, layer: null, scaleLine: null, overlays: [] })
     }
-  }, [containerRef, overlayLayers])
+  }, [containerRef, overlayLayers, projection])
 
   // Only the active base layer exists, so hidden layers never request headers or tiles.
   useEffect(() => {

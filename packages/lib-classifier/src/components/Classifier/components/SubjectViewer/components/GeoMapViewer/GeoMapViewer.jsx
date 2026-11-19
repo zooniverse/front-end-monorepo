@@ -11,6 +11,7 @@ import { transform } from 'ol/proj'
 import { useTranslation } from '@translations/i18n'
 import CoordinateInput from './components/CoordinateInput'
 import LayerControl from './components/LayerControl'
+import LightingControl from './components/LightingControl'
 import MeasureButton from './components/MeasureButton'
 import OverlayLayerControl from './components/OverlayLayerControl'
 import RecenterButton from './components/RecenterButton'
@@ -18,7 +19,8 @@ import ResetButton from './components/ResetButton'
 import UnitSelect from './components/UnitSelect'
 import ZoomInButton from './components/ZoomInButton'
 import ZoomOutButton from './components/ZoomOutButton'
-import { GEOJSON_READ_OPTIONS, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
+import { geoJSONOptions, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
+import { DEFAULT_LIGHTING } from './helpers/createTileLayer'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
@@ -80,6 +82,7 @@ function GeoMapViewer({
   onMapReady = undefined,
   onSelectedFeatureChange = undefined,
   overlayLayers = EMPTY_OVERLAY_LAYERS,
+  projection = undefined,
   tileLayers = EMPTY_TILE_LAYERS
 }) {
   const [isMeasureModeActive, setIsMeasureModeActive] = useState(false)
@@ -113,7 +116,7 @@ function GeoMapViewer({
   // Sparse boolean[] keyed by overlay index; undefined means visible.
   const [overlayVisibility, setOverlayVisibility] = useState([])
 
-  const { map, source, layer, scaleLine, overlays } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex)
+  const { map, source, layer, scaleLine, baseLayer, overlays } = useOLMap(containerRef, tileLayers, overlayLayers, projection, currentLayerIndex)
   const { atMaxZoom, atMinZoom } = useZoomLimits(map)
 
   const { select, translate } = useMapSelection({
@@ -174,6 +177,17 @@ function GeoMapViewer({
     overlays.forEach((overlayLayer, index) => overlayLayer.setVisible(overlayVisibility[index] !== false))
   }, [overlays, overlayVisibility])
 
+  const [lighting, setLighting] = useState(DEFAULT_LIGHTING)
+  const isHillshadeActive = !!tileLayers[currentLayerIndex]?.hillshade
+
+  const handleLightingChange = useCallback((change) => {
+    setLighting(current => ({ ...current, ...change }))
+  }, [])
+
+  useEffect(() => {
+    if (baseLayer?.get('hillshade')) baseLayer.updateStyleVariables(lighting)
+  }, [baseLayer, lighting])
+
   const handleOverlayToggle = useCallback((index, visible) => {
     setOverlayVisibility((current) => {
       const next = current.slice()
@@ -192,6 +206,11 @@ function GeoMapViewer({
   useEffect(() => {
     geoDrawingTask?.updateMapContext?.({ activeLayerIndex: currentLayerIndex })
   }, [geoDrawingTask, currentLayerIndex])
+
+  useEffect(() => {
+    if (!map) return
+    geoDrawingTask?.updateMapContext?.({ viewProjection: map.getView().getProjection().getCode() })
+  }, [map, geoDrawingTask])
 
   useEffect(() => {
     if (!map || !geoDrawingTask?.updateMapContext) return undefined
@@ -215,7 +234,7 @@ function GeoMapViewer({
     if (!source || !onFeaturesChange) return undefined
     const format = new GeoJSON()
     function emit() {
-      const collection = format.writeFeaturesObject(source.getFeatures(), GEOJSON_READ_OPTIONS)
+      const collection = format.writeFeaturesObject(source.getFeatures(), geoJSONOptions(map))
       onFeaturesChange({
         type: 'FeatureCollection',
         features: collection.features?.map((feature) => ({
@@ -230,7 +249,7 @@ function GeoMapViewer({
       source.on('changefeature', emit)
     ]
     return () => keys.forEach(unByKey)
-  }, [source, onFeaturesChange])
+  }, [map, source, onFeaturesChange])
 
   useEffect(() => {
     if (!map || !onMapExtentChange) return undefined
@@ -280,7 +299,8 @@ function GeoMapViewer({
 
   const handleCoordinateGo = useCallback(({ latitude, longitude }) => {
     if (!map) return
-    const coords = transform([longitude, latitude], GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const { dataProjection, featureProjection } = geoJSONOptions(map)
+    const coords = transform([longitude, latitude], dataProjection, featureProjection)
     const view = map.getView()
     const target = Math.max(view.getZoom() ?? 0, 14)
     view.cancelAnimations()
@@ -321,6 +341,7 @@ function GeoMapViewer({
         <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />
         <CoordinateInput onGoSubmit={handleCoordinateGo} />
       </Box>
+      {isHillshadeActive && <LightingControl lighting={lighting} onChange={handleLightingChange} />}
     </StyledBox>
   )
 }
@@ -346,6 +367,7 @@ GeoMapViewer.propTypes = {
       fill: shape({ color: string })
     })
   })),
+  projection: string,
   tileLayers: arrayOf(shape({
     type: string.isRequired,
     label: string,
@@ -354,7 +376,8 @@ GeoMapViewer.propTypes = {
     attributions: string,
     format: string,
     projection: string,
-    default: bool
+    default: bool,
+    hillshade: bool
   }))
 }
 

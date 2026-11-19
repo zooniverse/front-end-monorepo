@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fromLonLat } from 'ol/proj'
 
 import GeoMapViewer from './GeoMapViewer'
+import ANTARCTIC_TILE_LAYERS from './antarcticTileLayers.json'
 
 import GeoDrawingTask from '@plugins/tasks/experimental/geoDrawing/task/models/GeoDrawingTask'
 
@@ -54,6 +55,24 @@ function MultiLayerStory(props) {
 
 export const WithMultipleLayers = {
   render: () => <MultiLayerStory />,
+}
+
+const MCMURDO_DRY_VALLEYS = [162.5, -77.6]
+
+function AntarcticStory(props) {
+  const [map, setMap] = useState(null)
+
+  useEffect(() => {
+    if (!map) return
+    map.getView().setCenter(fromLonLat(MCMURDO_DRY_VALLEYS, 'EPSG:3031'))
+    map.getView().setZoom(9)
+  }, [map])
+
+  return <GeoMapViewer {...props} onMapReady={setMap} projection='EPSG:3031' tileLayers={ANTARCTIC_TILE_LAYERS} />
+}
+
+export const McMurdoDryValleys = {
+  render: () => <AntarcticStory />,
 }
 
 export const WithOverlayLayers = {

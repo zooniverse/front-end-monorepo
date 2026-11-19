@@ -111,10 +111,11 @@ function GeoDrawingTask({
     }
   }
 
-  const activeCoords = task.activeOlFeature
+  const isPointSelected = task.activeFeature?.geometry?.type === 'Point'
+  const activeCoords = isPointSelected && task.activeOlFeature
     ? transform(
         task.activeOlFeature?.getGeometry?.()?.getCoordinates?.() ?? [],
-        'EPSG:3857',
+        task.mapContext?.viewProjection ?? 'EPSG:3857',
         'EPSG:4326'
       )
     : []
@@ -128,7 +129,7 @@ function GeoDrawingTask({
         <Markdownz>{task.instruction}</Markdownz>
       </StyledText>
       
-      {task.activeFeature?.geometry?.type === 'Point' && task.activeOlFeature && (
+      {isPointSelected && task.activeOlFeature && (
         <FeatureCard
           lat={featureLat}
           lon={featureLon}

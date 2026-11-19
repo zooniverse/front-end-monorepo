@@ -130,7 +130,7 @@ describe('Component > GeoMapViewer', function () {
     it('does not build hidden COG layers, so they fetch nothing', async function () {
       const withCog = [
         { type: 'osm', label: 'OpenStreetMap' },
-        { type: 'cog', label: 'Elevation', url: 'https://example.com/elevation/dem.tif' }
+        { type: 'cog', label: 'Elevation', url: 'https://example.com/elevation/dem.tif', hillshade: true }
       ]
       let map = null
       render(<DefaultStory tileLayers={withCog} onMapReady={(olMap) => { map = olMap }} />)
@@ -144,6 +144,109 @@ describe('Component > GeoMapViewer', function () {
       render(<DefaultStory tileLayers={[{ type: 'osm', label: 'OpenStreetMap' }]} onMapReady={(olMap) => { map = olMap }} />)
       await waitFor(() => expect(map).to.exist)
       expect(screen.queryByRole('tablist')).to.not.exist
+    })
+  })
+
+  describe('view projection', function () {
+    const antarcticPoint = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [162.5, -77.6] } }]
+    }
+
+    function featureCoordinates (map) {
+      const vectorLayer = map.getLayers().getArray().find(layer => layer instanceof VectorLayer)
+      return vectorLayer.getSource().getFeatures()[0].getGeometry().getCoordinates()
+    }
+
+    it('defaults to EPSG:3857', async function () {
+      let map = null
+      render(<DefaultStory onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(map.getView().getProjection().getCode()).to.equal('EPSG:3857')
+    })
+
+    it('uses the configured projection for the view', async function () {
+      let map = null
+      render(<DefaultStory projection='EPSG:3031' onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(map.getView().getProjection().getCode()).to.equal('EPSG:3031')
+    })
+
+    it('reads subject GeoJSON into the configured projection', async function () {
+      let map = null
+      render(<DefaultStory projection='EPSG:3031' geoJSON={antarcticPoint} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      await waitFor(() => expect(featureCoordinates(map)).to.have.lengthOf(2))
+      const [x, y] = featureCoordinates(map)
+      expect(x).to.be.greaterThan(0)
+      expect(Math.hypot(x, y)).to.be.within(1.3e6, 1.45e6)
+    })
+
+    it('writes features back out as lon/lat', async function () {
+      let map = null
+      let emitted = null
+      render(
+        <DefaultStory
+          projection='EPSG:3031'
+          geoJSON={antarcticPoint}
+          onFeaturesChange={(collection) => { emitted = collection }}
+          onMapReady={(olMap) => { map = olMap }}
+        />
+      )
+      await waitFor(() => expect(map).to.exist)
+      await waitFor(() => expect(emitted?.features).to.have.lengthOf(1))
+      const [lon, lat] = emitted.features[0].geometry.coordinates
+      expect(lon).to.be.closeTo(162.5, 1e-6)
+      expect(lat).to.be.closeTo(-77.6, 1e-6)
+    })
+
+    it('reports the view projection to the geoDrawing task', async function () {
+      let map = null
+      const updates = []
+      const geoDrawingTask = { type: 'geoDrawing', tools: [], updateMapContext: (context) => updates.push(context) }
+      render(<DefaultStory projection='EPSG:3031' geoDrawingTask={geoDrawingTask} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      await waitFor(() => expect(updates.some(context => context.viewProjection === 'EPSG:3031')).to.equal(true))
+    })
+  })
+
+  describe('hillshade lighting', function () {
+    const layers = [
+      { type: 'osm', label: 'OpenStreetMap' },
+      { type: 'cog', label: 'Elevation', url: 'https://example.com/elevation/dem.tif', hillshade: true }
+    ]
+
+    function hillshadeLayer (map) {
+      return map.getLayers().getArray().find(layer => layer.get('hillshade'))
+    }
+
+    it('hides the lighting sliders while a non-hillshade layer is active', async function () {
+      let map = null
+      render(<DefaultStory tileLayers={layers} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(screen.queryByRole('slider', { name: /sun azimuth/i })).to.not.exist
+    })
+
+    it('shows the lighting sliders when the hillshade layer is active', async function () {
+      let map = null
+      render(<DefaultStory tileLayers={layers} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      fireEvent.click(screen.getByRole('tab', { name: 'Elevation' }))
+      expect(screen.getByRole('slider', { name: /sun azimuth/i })).to.exist
+    })
+
+    it('relights the hillshade layer when a slider moves', async function () {
+      let map = null
+      render(<DefaultStory tileLayers={layers} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      fireEvent.click(screen.getByRole('tab', { name: 'Elevation' }))
+      await waitFor(() => expect(hillshadeLayer(map)).to.exist)
+      const updates = []
+      const layer = hillshadeLayer(map)
+      const original = layer.updateStyleVariables.bind(layer)
+      layer.updateStyleVariables = (variables) => { updates.push(variables); original(variables) }
+      fireEvent.change(screen.getByRole('slider', { name: /sun azimuth/i }), { target: { value: '90' } })
+      await waitFor(() => expect(updates.some(variables => variables.azimuth === 90)).to.equal(true))
     })
   })
 

@@ -192,6 +192,11 @@
         "label": "Map layer",
         "fallbackLabel": "Layer"
       },
+      "LightingControl": {
+        "azimuth": "Sun azimuth",
+        "elevation": "Sun elevation",
+        "exaggeration": "Vertical exaggeration"
+      },
       "OverlayLayerControl": {
         "label": "Overlay layers",
         "fallbackLabel": "Overlay"

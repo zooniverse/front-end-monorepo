@@ -51,6 +51,30 @@ describe('helpers > createTileLayer', function () {
     expect(layer.getSource().getAttributions()).to.be.a('function')
   })
 
+  it('marks a cog with hillshade as a relightable WebGL layer', function () {
+    const layer = createTileLayer({
+      type: 'cog',
+      url: 'https://example.com/elevation/dem.tif',
+      hillshade: true
+    })
+    expect(layer).to.be.instanceOf(WebGLTileLayer)
+    expect(layer.get('hillshade')).to.equal(true)
+  })
+
+  it('accepts lighting updates on a hillshade layer', function () {
+    const layer = createTileLayer({
+      type: 'cog',
+      url: 'https://example.com/elevation/dem.tif',
+      hillshade: true
+    })
+    expect(() => layer.updateStyleVariables({ azimuth: 90, elevation: 20, exaggeration: 2 })).to.not.throw()
+  })
+
+  it('leaves a plain cog unmarked', function () {
+    const layer = createTileLayer({ type: 'cog', url: 'https://example.com/imagery/cog.tif' })
+    expect(layer.get('hillshade')).to.not.equal(true)
+  })
+
   it('throws when cog descriptor omits url', function () {
     expect(() => createTileLayer({ type: 'cog' })).to.throw(/url/i)
   })

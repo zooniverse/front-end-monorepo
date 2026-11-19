@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { Grommet } from 'grommet'
 import zooTheme from '@zooniverse/grommet-theme'
-import { fromLonLat } from 'ol/proj'
+import { fromLonLat, transform } from 'ol/proj'
+import '@components/Classifier/components/SubjectViewer/components/GeoMapViewer/helpers/registerProjections'
 
 import GeoDrawingTask from './GeoDrawingTask'
 import GeoDrawingTaskModel from '../models/GeoDrawingTask'
@@ -148,6 +149,46 @@ describe('Component > GeoDrawingTask', function () {
       renderTask(buildPointTaskAt([0, 0]))
       expect(screen.getByText('Longitude: 0.00000°')).to.exist
       expect(screen.getByText('Latitude: 0.00000°')).to.exist
+    })
+
+    it('renders with a selected polygon in a polar view', function () {
+      const task = buildLineStringTask()
+      const ring = [[162.15, -77.75], [162.65, -77.75], [162.65, -77.69], [162.15, -77.75]]
+        .map(lonLat => transform(lonLat, 'EPSG:4326', 'EPSG:3031'))
+      task.setActiveOlFeature({
+        get: () => null,
+        getGeometry: () => ({ getType: () => 'Polygon', getCoordinates: () => [ring] }),
+        on: () => {},
+        un: () => {}
+      })
+      task.updateMapContext({ viewProjection: 'EPSG:3031' })
+      expect(() => renderTask(task)).to.not.throw()
+    })
+
+    it('reads the selected point in the map view projection', function () {
+      const pointTask = GeoDrawingTaskModel.create({
+        activeToolIndex: 0,
+        strings: { instruction: 'Select', 'tools.0.label': 'Point' },
+        taskKey: 'T1',
+        tools: [{ color: '#E65252', label: 'Point', type: 'Point' }],
+        type: 'geoDrawing'
+      })
+      const polarCoordinates = transform([162.5, -77.6], 'EPSG:4326', 'EPSG:3031')
+      pointTask.setActiveFeature({
+        geometry: { coordinates: [162.5, -77.6], type: 'Point' },
+        properties: {},
+        type: 'Feature'
+      })
+      pointTask.setActiveOlFeature({
+        get: () => null,
+        getGeometry: () => ({ getCoordinates: () => polarCoordinates }),
+        on: () => {},
+        un: () => {}
+      })
+      pointTask.updateMapContext({ viewProjection: 'EPSG:3031' })
+      renderTask(pointTask)
+      expect(screen.getByText(/162\.50/)).to.exist
+      expect(screen.getByText(/-77\.60/)).to.exist
     })
   })
 })
