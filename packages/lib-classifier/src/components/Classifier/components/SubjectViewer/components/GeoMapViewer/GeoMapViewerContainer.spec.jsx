@@ -1,4 +1,4 @@
-import { storeMapper } from './GeoMapViewerContainer'
+import { getPhotoUrl, storeMapper } from './GeoMapViewerContainer'
 import WorkflowConfiguration from '@store/WorkflowStore/Workflow/WorkflowConfiguration'
 
 function buildStore (overrides = {}) {
@@ -17,6 +17,28 @@ function buildStore (overrides = {}) {
     ...overrides
   }
 }
+
+describe('Component > GeoMapViewerContainer > getPhotoUrl', function () {
+  const base = { type: 'application', url: 'https://example.org/base.json' }
+  const photo = { type: 'application', url: 'https://example.org/photo.json' }
+  const thumbnail = { type: 'image', url: 'https://example.org/thumbnail.jpg' }
+
+  it('returns the second JSON location', function () {
+    expect(getPhotoUrl({ locations: [base, photo, thumbnail] })).to.equal(photo.url)
+  })
+
+  it('skips a thumbnail that sits between the two JSON locations', function () {
+    expect(getPhotoUrl({ locations: [base, thumbnail, photo] })).to.equal(photo.url)
+  })
+
+  it('returns undefined for a subject with one JSON location', function () {
+    expect(getPhotoUrl({ locations: [base, thumbnail] })).to.equal(undefined)
+  })
+
+  it('returns undefined when there is no subject', function () {
+    expect(getPhotoUrl(undefined)).to.equal(undefined)
+  })
+})
 
 describe('Component > GeoMapViewerContainer > storeMapper', function () {
   it('forwards tile_layers from subject_viewer_config as the tileLayers prop', function () {

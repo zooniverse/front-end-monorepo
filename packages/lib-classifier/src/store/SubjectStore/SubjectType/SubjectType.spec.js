@@ -142,6 +142,20 @@ describe.skip('Models > SubjectType', function () {
     })
   })
 
+  describe('JSON data subjects with a second JSON location', function () {
+    const snapshot = SubjectFactory.build({
+      locations: [
+        { 'application/json': 'https://foo.bar/base-map.json' },
+        { 'application/json': 'https://foo.bar/air-photo.json' },
+        { 'image/jpeg': 'https://foo.bar/thumbnail.jpg' }
+      ]
+    })
+
+    it('should be of the correct subject type', function () {
+      expect(getType(SubjectType.create(snapshot)).name).to.equal('SingleJSONSubject')
+    })
+  })
+
   describe('subject groups', function () {
     let subject
     let snapshot = SubjectFactory.build({

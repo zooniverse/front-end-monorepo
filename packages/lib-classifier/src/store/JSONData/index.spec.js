@@ -72,6 +72,12 @@ describe('Models > JSONData', function () {
     expect(getSnapshot(geoData).bbox).to.deep.equal(bbox)
   })
 
+  it('should preserve the GeoJSON view', function () {
+    const view = { projection: 'EPSG:3031', zoom: 9 }
+    const geoData = JSONData.create({ ...geoJSONSnapshot, view })
+    expect(getSnapshot(geoData).view).to.deep.equal(view)
+  })
+
   it('should load variable star data', function () {
     const variableStarData = JSONData.create(variableStar)
     const dataType = getType(variableStarData).name

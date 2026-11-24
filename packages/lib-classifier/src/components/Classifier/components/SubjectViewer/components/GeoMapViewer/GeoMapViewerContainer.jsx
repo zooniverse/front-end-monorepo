@@ -2,7 +2,7 @@ import asyncStates from '@zooniverse/async-states'
 import { Box } from 'grommet'
 import { observer } from 'mobx-react'
 import { func } from 'prop-types'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useStores, useSubjectJSON } from '@hooks'
 import GeoMapViewer from './GeoMapViewer'
@@ -45,6 +45,31 @@ export function storeMapper(classifierStore) {
   }
 }
 
+// A subject's second JSON location describes the air photo shown beside the map.
+export function getPhotoUrl(subject) {
+  const jsonLocations = subject?.locations?.filter(location => location.type === 'application') ?? []
+  return jsonLocations[1]?.url
+}
+
+function usePhotoGeoJSON(subject) {
+  const url = getPhotoUrl(subject)
+  const [photo, setPhoto] = useState(null)
+
+  useEffect(() => {
+    let current = true
+    setPhoto(null)
+    if (url) {
+      fetch(url)
+        .then(response => response.json())
+        .then(data => current && setPhoto(data))
+        .catch(error => console.error(error))
+    }
+    return () => { current = false }
+  }, [url])
+
+  return photo
+}
+
 const DEFAULT_HANDLER = () => true
 
 function GeoMapViewerContainer ({
@@ -72,6 +97,7 @@ function GeoMapViewerContainer ({
     onReady,
     subject
   })
+  const photoGeoJSON = usePhotoGeoJSON(subject)
 
   let geoJSONData = null
   let referenceData = null
@@ -132,6 +158,7 @@ function GeoMapViewerContainer ({
         geoDrawingTask={geoDrawingTask}
         geoJSON={geoJSONData}
         overlayLayers={overlayLayers}
+        photoGeoJSON={photoGeoJSON}
         projection={projection}
         subjectId={subject.id}
         tileLayers={tileLayers}

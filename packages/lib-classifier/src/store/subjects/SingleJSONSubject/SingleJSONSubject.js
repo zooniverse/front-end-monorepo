@@ -5,7 +5,7 @@ import Subject from '../Subject'
 const SingleJSONSubject = types
   .refinement(Subject.named('SingleJSONSubject'), subject => {
     const counts = createLocationCounts(subject)
-    return counts.json === 1
+    return counts.json >= 1
   })
 
 export default SingleJSONSubject
