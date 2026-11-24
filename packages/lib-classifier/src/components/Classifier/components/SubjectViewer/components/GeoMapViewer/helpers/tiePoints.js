@@ -18,6 +18,16 @@ export function countTiePoints(source) {
   return source.getFeatures().filter(isTiePointFeature).length
 }
 
+// Closes the gap a deleted pair leaves: the pairs keep their order and count 1, 2, 3 again.
+export function renumberTiePoints(source) {
+  source.getFeatures()
+    .filter(isTiePointFeature)
+    .sort((a, b) => a.get('pair') - b.get('pair'))
+    .forEach((feature, index) => {
+      if (feature.get('pair') !== index + 1) feature.set('pair', index + 1)
+    })
+}
+
 // A small dot marks the exact spot; the pair's number rides beside it so it never covers the spot.
 // A pending half is drawn white inside until its other half is placed.
 export function getTiePointStyle({ pair, isPending = false, isSelected = false }) {

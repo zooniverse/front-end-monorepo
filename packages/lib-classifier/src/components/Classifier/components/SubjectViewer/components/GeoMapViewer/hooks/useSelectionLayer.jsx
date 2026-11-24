@@ -1,16 +1,11 @@
 import { useEffect } from 'react'
-import { createRoot } from 'react-dom/client'
 import { unByKey } from 'ol/Observable'
-import Overlay from 'ol/Overlay'
 
-import DeleteIcon from '@plugins/drawingTools/components/DeleteButton/DeleteIcon'
+import createDeleteOverlay from '../helpers/createDeleteOverlay'
 import getFeatureStyle from '../helpers/getFeatureStyle'
 import isLineStringFeature from '../helpers/isLineStringFeature'
 import isPointFeature from '../helpers/isPointFeature'
 import { clearSelectedFeature } from '../helpers/mapSelection'
-
-const ICON_RADIUS = 8
-const ICON_BOX = (ICON_RADIUS + 2) * 2
 
 function isFirstVertexStyle(style, feature) {
   const coord = style.getGeometry?.()?.getCoordinates?.()
@@ -55,39 +50,21 @@ export default function useSelectionLayer({
 
     if (!select || !source) return undefined
 
-    const element = document.createElement('div')
-    element.style.display = 'none'
-    const root = createRoot(element)
-
     function handleDelete() {
       const current = select.getFeatures()?.item(0)
       if (!isDeletableFeature(current)) return
       source.removeFeature(current)
     }
 
-    function invalidateSelected() {
-      const selected = select.getFeatures()?.item(0)
-      if (selected) selected.changed()
-    }
-
-    root.render(
-      <button
-        aria-label={ariaLabel}
-        onClick={(event) => { event.preventDefault(); event.stopPropagation(); handleDelete() }}
-        onPointerEnter={() => { isHoveringDelete = true; invalidateSelected() }}
-        onPointerLeave={() => { isHoveringDelete = false; invalidateSelected() }}
-        style={{ background: 'transparent', border: 0, padding: 0, cursor: 'pointer', lineHeight: 0 }}
-        title={ariaLabel}
-        type='button'
-      >
-        <svg height={ICON_BOX} viewBox={`-${ICON_BOX / 2} -${ICON_BOX / 2} ${ICON_BOX} ${ICON_BOX}`} width={ICON_BOX}>
-          <DeleteIcon radius={ICON_RADIUS} />
-        </svg>
-      </button>
-    )
-
-    const overlay = new Overlay({ element, positioning: 'center-center', offset: [-16, -16], stopEvent: true })
-    map.addOverlay(overlay)
+    const deleteOverlay = createDeleteOverlay({
+      map,
+      ariaLabel,
+      onDelete: handleDelete,
+      onHoverChange: (isHovering) => {
+        isHoveringDelete = isHovering
+        select.getFeatures()?.item(0)?.changed()
+      }
+    })
 
     let changeKey = null
     const selectKey = select.on('select', (event) => {
@@ -100,14 +77,12 @@ export default function useSelectionLayer({
 
       const selected = event.selected?.[0]
       if (isDeletableFeature(selected)) {
-        overlay.setPosition(selected.getGeometry().getFirstCoordinate())
-        element.style.display = ''
+        deleteOverlay.show(selected.getGeometry().getFirstCoordinate())
         changeKey = selected.on('change', () => {
-          overlay.setPosition(selected.getGeometry().getFirstCoordinate())
+          deleteOverlay.show(selected.getGeometry().getFirstCoordinate())
         })
       } else {
-        overlay.setPosition(undefined)
-        element.style.display = 'none'
+        deleteOverlay.hide()
         isHoveringDelete = false
       }
     })
@@ -121,8 +96,7 @@ export default function useSelectionLayer({
       if (changeKey) unByKey(changeKey)
       unByKey(selectKey)
       unByKey(removeKey)
-      map.removeOverlay(overlay)
-      root.unmount()
+      deleteOverlay.destroy()
     }
   }, [map, source, layer, select, geoDrawingTask, hasGeoDrawingTask, ariaLabel])
 }

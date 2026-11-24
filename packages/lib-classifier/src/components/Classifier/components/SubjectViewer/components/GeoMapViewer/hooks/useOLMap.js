@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { Map, View } from 'ol'
 import { defaults as defaultControls } from 'ol/control/defaults'
 import ScaleLine from 'ol/control/ScaleLine'
-import { defaults as defaultInteractions } from 'ol/interaction/defaults'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
 
 import { DEFAULT_VIEW_PROJECTION } from '../helpers/constants'
 import createOverlayLayer from '../helpers/createOverlayLayer'
+import createPaneInteractions from '../helpers/createPaneInteractions'
 import createTileLayer from '../helpers/createTileLayer'
 
 const FALLBACK_TILE_LAYERS = [{ type: 'osm' }]
@@ -40,8 +40,7 @@ export default function useOLMap(containerRef, tileLayers = [], overlayLayers = 
       layers: [...overlayOlLayers, layer],
       view: new View({ projection, center: [0, 0], zoom: 0, constrainRotation: false }),
       controls: defaultControls({ zoom: false, rotate: false }).extend([scaleLine]),
-      // The container's tabindex would otherwise make OL gate drag-pan and wheel-zoom behind focus.
-      interactions: defaultInteractions({ onFocusOnly: false })
+      interactions: createPaneInteractions()
     })
 
     setState({ map, source, layer, scaleLine, overlays: overlayOlLayers })

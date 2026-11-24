@@ -374,12 +374,7 @@ function GeoMapViewer({
           />
         </MapPane>
         {photoGeoJSON?.image && (
-          <PhotoPane
-            image={photoGeoJSON.image}
-            onPhotoClick={tiePoints.completePair}
-            pendingPair={tiePoints.pendingPair}
-            tiePoints={tiePoints.pairs}
-          />
+          <PhotoPane image={photoGeoJSON.image} tiePoints={tiePoints} />
         )}
       </Panes>
       <Box direction='row' align='center' gap='small' margin={{ top: 'xsmall' }}>

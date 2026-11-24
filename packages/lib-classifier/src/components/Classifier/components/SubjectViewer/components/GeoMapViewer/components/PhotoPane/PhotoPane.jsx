@@ -1,12 +1,12 @@
-import { arrayOf, func, number, shape, string } from 'prop-types'
+import { arrayOf, bool, func, number, shape, string } from 'prop-types'
 import { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 import Feature from 'ol/Feature'
 import Map from 'ol/Map'
-import { unByKey } from 'ol/Observable'
 import View from 'ol/View'
 import { containsCoordinate } from 'ol/extent'
 import Point from 'ol/geom/Point'
+import Translate from 'ol/interaction/Translate'
 import VectorLayer from 'ol/layer/Vector'
 import WebGLTileLayer from 'ol/layer/WebGLTile'
 import Projection from 'ol/proj/Projection'
@@ -20,12 +20,15 @@ import RotateButton from '../RotateButton'
 import ZoomInButton from '../ZoomInButton'
 import ZoomOutButton from '../ZoomOutButton'
 import { ROTATION_STEP_DEGREES } from '../../helpers/constants'
+import createDeleteOverlay from '../../helpers/createDeleteOverlay'
+import { FEATURE_HIT_TOLERANCE_PX } from '../../helpers/createGeoLineStringInteraction'
+import createPaneInteractions from '../../helpers/createPaneInteractions'
 import { getTiePointStyle } from '../../helpers/tiePoints'
 import { rotateView, zoomView } from '../../helpers/viewActions'
 
 export const PHOTO_PROJECTION_CODE = 'photo-pixels'
 
-const NO_TIE_POINTS = []
+const NO_TIE_POINTS = { canPlace: false, pairs: [], pendingPhoto: null, selectedPair: null }
 
 const Pane = styled.div`
   min-height: 400px;
@@ -54,32 +57,84 @@ export function fromImagePixel({ x, y }, [west, , , north]) {
   return [west + x, north - y]
 }
 
-function PhotoPane({ image, onPhotoClick = undefined, pendingPair = null, tiePoints = NO_TIE_POINTS }) {
+export function clampToExtent([x, y], [west, south, east, north]) {
+  return [Math.min(Math.max(x, west), east), Math.min(Math.max(y, south), north)]
+}
+
+const NO_PHOTO = { map: null, markers: null, extent: null, deleteOverlay: null }
+
+function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
   const containerRef = useRef()
-  const [state, setState] = useState({ map: null, markers: null, extent: null })
-  const { map, markers, extent } = state
+  const [state, setState] = useState(NO_PHOTO)
+  const { map, markers, extent, deleteOverlay } = state
   const { t } = useTranslation('components')
   const url = image?.url
+  const { canPlace, pairs, pendingPhoto, selectedPair } = tiePoints
+  const deleteLabel = t('SubjectViewer.GeoMapViewer.DeleteOverlay.ariaLabel')
+  // The pane's listeners are bound once per photo; they read the latest tie points through this.
+  const latest = useRef(tiePoints)
+  latest.current = tiePoints
 
   useEffect(() => {
     if (!url) return undefined
     const source = new GeoTIFF({ sources: [{ url }] })
     const markerSource = new VectorSource()
+    const markerLayer = new VectorLayer({
+      source: markerSource,
+      style: feature => getTiePointStyle({
+        pair: feature.get('pair'),
+        isPending: !!feature.get('pending'),
+        isSelected: !!feature.get('selected')
+      })
+    })
+    const translate = new Translate({
+      layers: [markerLayer],
+      filter: feature => !!feature.get('selected'),
+      hitTolerance: FEATURE_HIT_TOLERANCE_PX
+    })
     const photoMap = new Map({
       target: containerRef.current,
-      layers: [
-        new WebGLTileLayer({ source }),
-        new VectorLayer({
-          source: markerSource,
-          style: feature => getTiePointStyle({ pair: feature.get('pair') })
-        })
-      ],
-      controls: []
+      layers: [new WebGLTileLayer({ source }), markerLayer],
+      controls: [],
+      interactions: createPaneInteractions().extend([translate])
     })
+    const photoDeleteOverlay = createDeleteOverlay({
+      map: photoMap,
+      ariaLabel: deleteLabel,
+      onDelete: () => latest.current.deletePair?.(latest.current.selectedPair)
+    })
+    let photoExtent = null
+
+    translate.on('translating', (event) => {
+      photoDeleteOverlay.show(event.features.item(0).getGeometry().getCoordinates())
+    })
+    translate.on('translateend', (event) => {
+      const feature = event.features.item(0)
+      const dropped = clampToExtent(feature.getGeometry().getCoordinates(), photoExtent)
+      feature.getGeometry().setCoordinates(dropped)
+      photoDeleteOverlay.show(dropped)
+      latest.current.movePhotoHalf?.(feature.get('pair'), toImagePixel(dropped, photoExtent))
+    })
+    photoMap.on('singleclick', (event) => {
+      if (!photoExtent) return
+      const marker = photoMap.forEachFeatureAtPixel(event.pixel, feature => feature, {
+        layerFilter: candidate => candidate === markerLayer,
+        hitTolerance: FEATURE_HIT_TOLERANCE_PX
+      })
+      if (marker && !marker.get('pending')) {
+        latest.current.selectPair?.(marker.get('pair'))
+      } else if (latest.current.selectedPair !== null) {
+        latest.current.selectPair?.(null)
+      } else if (containsCoordinate(photoExtent, event.coordinate)) {
+        latest.current.placeOnPhoto?.(toImagePixel(event.coordinate, photoExtent))
+      }
+    })
+
     let cancelled = false
     // A photo has no map position: its source reports a pixel extent and no projection.
-    source.getView().then(({ extent: photoExtent }) => {
+    source.getView().then(({ extent: sourceExtent }) => {
       if (cancelled) return
+      photoExtent = sourceExtent
       const view = new View({
         constrainRotation: false,
         projection: new Projection({ code: PHOTO_PROJECTION_CODE, units: 'pixels', extent: photoExtent })
@@ -88,29 +143,29 @@ function PhotoPane({ image, onPhotoClick = undefined, pendingPair = null, tiePoi
       photoMap.setView(view)
       setState(current => ({ ...current, extent: photoExtent }))
     }).catch((error) => console.error(error))
-    setState({ map: photoMap, markers: markerSource, extent: null })
+    setState({ map: photoMap, markers: markerSource, extent: null, deleteOverlay: photoDeleteOverlay })
     return () => {
       cancelled = true
+      photoDeleteOverlay.destroy()
       photoMap.setTarget(undefined)
-      setState({ map: null, markers: null, extent: null })
+      setState(NO_PHOTO)
     }
-  }, [url])
+  }, [url, deleteLabel])
 
   useEffect(() => {
     if (!markers || !extent) return
+    const features = pairs.map(({ pair, x, y }) => (
+      new Feature({ geometry: new Point(fromImagePixel({ x, y }, extent)), pair, selected: pair === selectedPair })
+    ))
+    if (pendingPhoto) {
+      features.push(new Feature({ geometry: new Point(fromImagePixel(pendingPhoto, extent)), pair: pairs.length + 1, pending: true }))
+    }
     markers.clear()
-    markers.addFeatures(tiePoints.map(({ pair, x, y }) => (
-      new Feature({ geometry: new Point(fromImagePixel({ x, y }, extent)), pair })
-    )))
-  }, [markers, extent, tiePoints])
-
-  useEffect(() => {
-    if (!map || !extent || !onPhotoClick) return undefined
-    const key = map.on('click', (event) => {
-      if (containsCoordinate(extent, event.coordinate)) onPhotoClick(toImagePixel(event.coordinate, extent))
-    })
-    return () => unByKey(key)
-  }, [map, extent, onPhotoClick])
+    markers.addFeatures(features)
+    const selected = pairs.find(({ pair }) => pair === selectedPair)
+    if (selected) deleteOverlay.show(fromImagePixel(selected, extent))
+    else deleteOverlay.hide()
+  }, [markers, extent, deleteOverlay, pairs, pendingPhoto, selectedPair])
 
   return (
     <Pane>
@@ -123,7 +178,7 @@ function PhotoPane({ image, onPhotoClick = undefined, pendingPair = null, tiePoi
       </PaneControls>
       <PhotoContainer
         ref={containerRef}
-        $placing={pendingPair !== null}
+        $placing={canPlace}
         aria-label={t('SubjectViewer.GeoMapViewer.photoLabel')}
         role='region'
         className='photo-pane'
@@ -139,13 +194,20 @@ PhotoPane.propTypes = {
     width: number,
     height: number
   }),
-  onPhotoClick: func,
-  pendingPair: number,
-  tiePoints: arrayOf(shape({
-    pair: number.isRequired,
-    x: number.isRequired,
-    y: number.isRequired
-  }))
+  tiePoints: shape({
+    canPlace: bool,
+    deletePair: func,
+    movePhotoHalf: func,
+    pairs: arrayOf(shape({
+      pair: number.isRequired,
+      x: number.isRequired,
+      y: number.isRequired
+    })).isRequired,
+    pendingPhoto: shape({ x: number.isRequired, y: number.isRequired }),
+    placeOnPhoto: func,
+    selectPair: func,
+    selectedPair: number
+  })
 }
 
 export default PhotoPane

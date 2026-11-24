@@ -2,7 +2,7 @@ import Feature from 'ol/Feature'
 import { Point } from 'ol/geom'
 import VectorSource from 'ol/source/Vector'
 
-import { countTiePoints, getTiePointColor, getTiePointStyle, isTiePointFeature, TIE_POINT_COLORS } from './tiePoints'
+import { countTiePoints, getTiePointColor, getTiePointStyle, isTiePointFeature, renumberTiePoints, TIE_POINT_COLORS } from './tiePoints'
 
 describe('helpers > tiePoints', function () {
   describe('isTiePointFeature', function () {
@@ -37,6 +37,32 @@ describe('helpers > tiePoints', function () {
         ]
       })
       expect(countTiePoints(source)).to.equal(2)
+    })
+  })
+
+  describe('renumberTiePoints', function () {
+    it('should close the gap a deleted pair leaves and keep the order', function () {
+      const first = new Feature({ geometry: new Point([0, 0]), pair: 1 })
+      const third = new Feature({ geometry: new Point([2, 2]), pair: 3 })
+      const fourth = new Feature({ geometry: new Point([3, 3]), pair: 4 })
+      const plain = new Feature({ geometry: new Point([9, 9]) })
+      const source = new VectorSource({ features: [fourth, plain, first, third] })
+      renumberTiePoints(source)
+      expect([first, third, fourth].map(feature => feature.get('pair'))).to.deep.equal([1, 2, 3])
+      expect(plain.get('pair')).to.equal(undefined)
+    })
+
+    it('should leave pairs that already count from 1 untouched', function () {
+      const source = new VectorSource({
+        features: [
+          new Feature({ geometry: new Point([0, 0]), pair: 1 }),
+          new Feature({ geometry: new Point([1, 1]), pair: 2 })
+        ]
+      })
+      let changes = 0
+      source.on('changefeature', () => { changes += 1 })
+      renumberTiePoints(source)
+      expect(changes).to.equal(0)
     })
   })
 

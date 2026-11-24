@@ -1,4 +1,4 @@
-import { fromImagePixel, toImagePixel } from './PhotoPane'
+import { clampToExtent, fromImagePixel, toImagePixel } from './PhotoPane'
 
 describe('Component > GeoMapViewer > PhotoPane', function () {
   // A 2048 x 2048 photo as its source reports it: x runs right from 0, y runs up to 0.
@@ -25,6 +25,17 @@ describe('Component > GeoMapViewer > PhotoPane', function () {
 
     it('should follow a photo whose extent starts elsewhere', function () {
       expect(fromImagePixel({ x: 5, y: 7 }, [100, 200, 300, 400])).to.deep.equal([105, 393])
+    })
+  })
+
+  describe('clampToExtent', function () {
+    it('should leave a spot on the photo where it is', function () {
+      expect(clampToExtent([512, -1536], extent)).to.deep.equal([512, -1536])
+    })
+
+    it('should bring a spot dragged off the photo back to its nearest edge', function () {
+      expect(clampToExtent([-40, 25], extent)).to.deep.equal([0, 0])
+      expect(clampToExtent([3000, -3000], extent)).to.deep.equal([2048, -2048])
     })
   })
 })
