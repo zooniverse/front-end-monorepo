@@ -38,8 +38,8 @@ export default function useOLMap(containerRef, tileLayers = [], overlayLayers = 
     const map = new Map({
       target: containerRef.current,
       layers: [...overlayOlLayers, layer],
-      view: new View({ projection, center: [0, 0], zoom: 0 }),
-      controls: defaultControls({ zoom: false }).extend([scaleLine]),
+      view: new View({ projection, center: [0, 0], zoom: 0, constrainRotation: false }),
+      controls: defaultControls({ zoom: false, rotate: false }).extend([scaleLine]),
       // The container's tabindex would otherwise make OL gate drag-pan and wheel-zoom behind focus.
       interactions: defaultInteractions({ onFocusOnly: false })
     })

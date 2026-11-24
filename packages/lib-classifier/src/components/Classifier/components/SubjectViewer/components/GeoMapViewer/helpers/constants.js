@@ -1,4 +1,5 @@
 export const ZOOM_ANIMATION_DURATION_MS = 250
+export const ROTATION_STEP_DEGREES = 5
 // Fit small subjects close enough to annotate, without outrunning aerial imagery.
 // Temporarily resetting MAX_FIT_ZOOM to 12 for NfN launch, with intent to set to 19 for detailed views like with Beaver Dams project
 export const MAX_FIT_ZOOM = 12

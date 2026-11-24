@@ -176,7 +176,9 @@
       "chartLabel": "Bar chart"
     },
     "GeoMapViewer": {
+      "controlsLabel": "Map controls",
       "mapLabel": "Interactive map",
+      "photoControlsLabel": "Air photo controls",
       "photoLabel": "Air photo",
       "CoordinateInput": {
         "error": {
@@ -216,6 +218,10 @@
       "ResetButton": {
         "ariaLabel": "Reset features to original position",
         "confirm": "Are you sure you want to reset the features on the map to their original positions?"
+      },
+      "RotateButton": {
+        "left": "Rotate left",
+        "right": "Rotate right"
       },
       "UnitSelect": {
         "label": "Units"

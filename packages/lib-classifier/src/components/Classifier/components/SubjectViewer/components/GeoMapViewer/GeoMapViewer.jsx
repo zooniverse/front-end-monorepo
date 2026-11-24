@@ -14,18 +14,21 @@ import LayerControl from './components/LayerControl'
 import LightingControl from './components/LightingControl'
 import MeasureButton from './components/MeasureButton'
 import OverlayLayerControl from './components/OverlayLayerControl'
+import PaneControls from './components/PaneControls'
 import PhotoPane from './components/PhotoPane'
 import RecenterButton from './components/RecenterButton'
 import ResetButton from './components/ResetButton'
+import RotateButton from './components/RotateButton'
 import UnitSelect from './components/UnitSelect'
 import ZoomInButton from './components/ZoomInButton'
 import ZoomOutButton from './components/ZoomOutButton'
-import { geoJSONOptions, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
+import { geoJSONOptions, ROTATION_STEP_DEGREES, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
 import { DEFAULT_LIGHTING } from './helpers/createTileLayer'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
 import resolveViewConfig, { CODE_VIEW_DEFAULTS, subjectViewTier } from './helpers/resolveViewConfig'
+import { rotateView, zoomView } from './helpers/viewActions'
 
 import useMapCursor from './hooks/useMapCursor'
 import useMapInteractions from './hooks/useMapInteractions'
@@ -49,14 +52,6 @@ const StyledBox = styled(Box)`
 
   .ol-measure-tooltip.hidden { display: none; }
   .ol-measure-tooltip-static { background: #ffcc33; color: #000; }
-`
-
-const ControlsBox = styled(Box)`
-  gap: 15px;
-  position: absolute;
-  top: 23px;
-  right: 20px;
-  z-index: 1;
 `
 
 const Panes = styled.div`
@@ -294,8 +289,11 @@ function GeoMapViewer({
   }, [map, onMapExtentChange])
 
   const handleRecenter = useCallback(() => {
-    if (!map || !source || source.getFeatures().length === 0) return
-    fitViewToExtent(map, map.get('subjectExtent') || source.getExtent(), ZOOM_ANIMATION_DURATION_MS, resolvedView.zoom)
+    if (!map || !source) return
+    const extent = map.get('subjectExtent') || (source.getFeatures().length > 0 ? source.getExtent() : null)
+    if (!extent) return
+    map.getView().setRotation(((resolvedView.rotation ?? 0) * Math.PI) / 180)
+    fitViewToExtent(map, extent, ZOOM_ANIMATION_DURATION_MS, resolvedView.zoom)
   }, [map, source, resolvedView])
 
   const handleReset = useCallback(() => {
@@ -305,11 +303,11 @@ function GeoMapViewer({
   }, [map, source, select, measure, geoJSON, autoSelect, resolvedView])
 
   const handleZoom = useCallback((delta) => {
-    if (!map) return
-    const view = map.getView()
-    const target = view.getConstrainedZoom((view.getZoom() ?? 0) + delta)
-    view.cancelAnimations()
-    view.animate({ zoom: target, duration: ZOOM_ANIMATION_DURATION_MS })
+    if (map) zoomView(map.getView(), delta)
+  }, [map])
+
+  const handleRotate = useCallback((degrees) => {
+    if (map) rotateView(map.getView(), degrees)
   }, [map])
 
   const handleToggleMeasureMode = useCallback(() => {
@@ -333,9 +331,11 @@ function GeoMapViewer({
     <StyledBox forwardedAs='section' fill>
       <Panes>
         <MapPane>
-          <ControlsBox align='end'>
+          <PaneControls label={t('SubjectViewer.GeoMapViewer.controlsLabel')}>
             <ZoomInButton disabled={atMaxZoom} onClick={() => handleZoom(1)} />
             <ZoomOutButton disabled={atMinZoom} onClick={() => handleZoom(-1)} />
+            <RotateButton direction='left' onClick={() => handleRotate(-ROTATION_STEP_DEGREES)} />
+            <RotateButton direction='right' onClick={() => handleRotate(ROTATION_STEP_DEGREES)} />
             <MeasureButton active={isMeasureModeActive} onClick={handleToggleMeasureMode} />
             <LayerControl
               layers={tileLayers}
@@ -353,7 +353,7 @@ function GeoMapViewer({
                 {hasGeoDrawingTask && <ResetButton onClick={handleReset} />}
               </>
             )}
-          </ControlsBox>
+          </PaneControls>
           <MapContainer
             ref={containerRef}
             aria-label={t('SubjectViewer.GeoMapViewer.mapLabel')}

@@ -62,6 +62,7 @@ function createConstrainedView(map, extent, { minZoom, zoom } = {}) {
     projection: view.getProjection(),
     maxZoom: view.getMaxZoom(),
     rotation: view.getRotation(),
+    constrainRotation: false,
     extent,
     constrainOnlyCenter: true
   })
