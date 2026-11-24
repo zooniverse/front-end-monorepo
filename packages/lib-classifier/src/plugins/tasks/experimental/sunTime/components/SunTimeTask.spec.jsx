@@ -57,6 +57,18 @@ describe('SunTimeTask', function () {
     expect(screen.getByText('Clock: Antarctica/McMurdo')).to.exist
   })
 
+  it('should answer 12:00 pm before the slider moves', function () {
+    const { annotation } = setup()
+    expect(annotation.value.time).to.equal('2014-12-12T12:00:00.000Z')
+  })
+
+  it('should not count the opening answer as work in progress', function () {
+    const { annotation } = setup()
+    expect(annotation._inProgress).to.equal(false)
+    fireEvent.change(screen.getByRole('slider', { name: 'Time of day' }), { target: { value: '150' } })
+    expect(annotation._inProgress).to.equal(true)
+  })
+
   it('should answer with a time when the slider moves', function () {
     const { annotation } = setup()
     fireEvent.change(screen.getByRole('slider', { name: 'Time of day' }), { target: { value: '150' } })

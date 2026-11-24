@@ -16,6 +16,12 @@ const SunTime = types.model('SunTime', {
       return self.value !== null
     }
   }))
+  .actions(self => ({
+    // The answer the slider opens on. It is not the volunteer's work, so leaving the page needs no warning.
+    setDefault(value) {
+      self.value = value
+    }
+  }))
 
 const SunTimeAnnotation = types.compose('SunTimeAnnotation', Annotation, SunTime)
 

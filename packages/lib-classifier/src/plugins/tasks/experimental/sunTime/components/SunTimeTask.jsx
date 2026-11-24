@@ -2,6 +2,7 @@ import { Markdownz } from '@zooniverse/react-components'
 import { Box, RangeInput, Text } from 'grommet'
 import { observer } from 'mobx-react'
 import { bool, func, number, shape, string } from 'prop-types'
+import { useEffect } from 'react'
 import styled from 'styled-components'
 
 import { useTranslation } from '@translations/i18n'
@@ -27,6 +28,12 @@ function SunTimeTask({
   const { t, i18n } = useTranslation('plugins')
   const locale = i18n?.language
   const { clock, minutes, place } = task
+  const isUnanswered = !annotation.value
+
+  // The time the slider opens at is already an answer.
+  useEffect(() => {
+    if (place && isUnanswered) annotation.setDefault(task.answerAt(task.minutes))
+  }, [annotation, isUnanswered, place, task])
 
   if (!place) {
     return (
@@ -72,6 +79,7 @@ function SunTimeTask({
 
 SunTimeTask.propTypes = {
   annotation: shape({
+    setDefault: func,
     update: func
   }).isRequired,
   disabled: bool,

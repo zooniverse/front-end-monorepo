@@ -232,6 +232,11 @@ function GeoMapViewer({
     if (baseLayer?.get('hillshade')) baseLayer.updateStyleVariables(drawnLighting)
   }, [baseLayer, drawnLighting])
 
+  // The readout names the sun from true north, the frame the answer is given in.
+  const shownLighting = useMemo(() => (
+    sun ? { ...drawnLighting, azimuth: sun.azimuth } : drawnLighting
+  ), [sun, drawnLighting])
+
   const handleOverlayToggle = useCallback((index, visible) => {
     setOverlayVisibility((current) => {
       const next = current.slice()
@@ -403,7 +408,7 @@ function GeoMapViewer({
       </Box>
       {isHillshadeActive && (
         <LightingControl
-          lighting={drawnLighting}
+          lighting={shownLighting}
           locked={sun ? SUN_LOCKED : undefined}
           onChange={handleLightingChange}
         />
