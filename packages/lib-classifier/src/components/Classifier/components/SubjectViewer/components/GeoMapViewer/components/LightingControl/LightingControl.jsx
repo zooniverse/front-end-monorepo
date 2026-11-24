@@ -1,5 +1,5 @@
 import { Box, RangeInput, Text } from 'grommet'
-import { func, number, shape } from 'prop-types'
+import { arrayOf, func, number, shape, string } from 'prop-types'
 
 import { useTranslation } from '@translations/i18n'
 
@@ -9,7 +9,10 @@ const SLIDERS = [
   { key: 'exaggeration', min: 1, max: 5, step: 0.5, unit: '×' }
 ]
 
-function LightingControl ({ lighting, onChange }) {
+const EMPTY_LOCKED = []
+const round = value => Math.round(value * 10) / 10
+
+function LightingControl ({ lighting, locked = EMPTY_LOCKED, onChange }) {
   const { t } = useTranslation('components')
 
   return (
@@ -18,9 +21,10 @@ function LightingControl ({ lighting, onChange }) {
         const label = t(`SubjectViewer.GeoMapViewer.LightingControl.${key}`)
         return (
           <Box key={key} width='small'>
-            <Text size='small'>{`${label}: ${lighting[key]}${unit}`}</Text>
+            <Text size='small'>{`${label}: ${round(lighting[key])}${unit}`}</Text>
             <RangeInput
               a11yTitle={label}
+              disabled={locked.includes(key)}
               min={min}
               max={max}
               step={step}
@@ -40,6 +44,7 @@ LightingControl.propTypes = {
     elevation: number,
     exaggeration: number
   }).isRequired,
+  locked: arrayOf(string),
   onChange: func.isRequired
 }
 

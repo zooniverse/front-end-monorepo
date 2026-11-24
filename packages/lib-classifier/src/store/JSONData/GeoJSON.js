@@ -16,6 +16,7 @@ export default types.model('GeoJSON', {
 	type: types.literal('FeatureCollection'),
 	bbox: types.maybe(types.frozen()),
 	features: types.array(Feature),
+	lighting: types.maybe(types.frozen()),
 	reference_data: types.maybe(types.frozen()),
 	view: types.maybe(types.frozen())
 })

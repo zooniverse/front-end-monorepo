@@ -24,6 +24,7 @@ import ZoomInButton from './components/ZoomInButton'
 import ZoomOutButton from './components/ZoomOutButton'
 import { geoJSONOptions, ROTATION_STEP_DEGREES, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
 import { DEFAULT_LIGHTING } from './helpers/createTileLayer'
+import getGridAzimuth from './helpers/getGridAzimuth'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
@@ -85,6 +86,7 @@ function sanitizeProperties(properties = {}) {
 
 const EMPTY_TILE_LAYERS = []
 const EMPTY_OVERLAY_LAYERS = []
+const SUN_LOCKED = ['azimuth', 'elevation']
 
 function GeoMapViewer({
   geoDrawingTask,
@@ -96,6 +98,7 @@ function GeoMapViewer({
   overlayLayers = EMPTY_OVERLAY_LAYERS,
   photoGeoJSON = undefined,
   projection = undefined,
+  sunTimeTask = undefined,
   tileLayers = EMPTY_TILE_LAYERS,
   viewConfig = undefined
 }) {
@@ -212,9 +215,22 @@ function GeoMapViewer({
     setLighting(current => ({ ...current, ...change }))
   }, [])
 
+  // A time task puts the sun where it stood at the chosen time; the map draws it in its own frame.
+  const sun = sunTimeTask?.sun
+  const sunPlace = sunTimeTask?.place
+  const drawnLighting = useMemo(() => {
+    if (!map || !sun || !sunPlace) return lighting
+    const position = [sunPlace.longitude, sunPlace.latitude]
+    return {
+      ...lighting,
+      azimuth: getGridAzimuth(sun.azimuth, position, map.getView().getProjection()),
+      elevation: sun.elevation
+    }
+  }, [map, sun, sunPlace, lighting])
+
   useEffect(() => {
-    if (baseLayer?.get('hillshade')) baseLayer.updateStyleVariables(lighting)
-  }, [baseLayer, lighting])
+    if (baseLayer?.get('hillshade')) baseLayer.updateStyleVariables(drawnLighting)
+  }, [baseLayer, drawnLighting])
 
   const handleOverlayToggle = useCallback((index, visible) => {
     setOverlayVisibility((current) => {
@@ -385,7 +401,13 @@ function GeoMapViewer({
         <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />
         <CoordinateInput onGoSubmit={handleCoordinateGo} />
       </Box>
-      {isHillshadeActive && <LightingControl lighting={lighting} onChange={handleLightingChange} />}
+      {isHillshadeActive && (
+        <LightingControl
+          lighting={drawnLighting}
+          locked={sun ? SUN_LOCKED : undefined}
+          onChange={handleLightingChange}
+        />
+      )}
     </StyledBox>
   )
 }
@@ -416,6 +438,10 @@ GeoMapViewer.propTypes = {
     transform: shape({ matrix: arrayOf(number), projection: string, type: string })
   }),
   projection: string,
+  sunTimeTask: shape({
+    place: shape({ date: string, latitude: number, longitude: number }),
+    sun: shape({ azimuth: number, elevation: number })
+  }),
   tileLayers: arrayOf(shape({
     type: string.isRequired,
     label: string,

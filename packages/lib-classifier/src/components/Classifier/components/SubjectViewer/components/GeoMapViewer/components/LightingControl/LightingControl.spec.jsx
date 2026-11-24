@@ -18,6 +18,18 @@ describe('Component > GeoMapViewer > LightingControl', function () {
     expect(screen.getByRole('slider', { name: /sun elevation/i }).value).to.equal('30')
   })
 
+  it('rounds the values it reads out to 1 decimal', function () {
+    render(<LightingControl lighting={{ ...LIGHTING, azimuth: 138.2532 }} onChange={() => {}} />)
+    expect(screen.getByText('Sun azimuth: 138.3°')).to.exist
+  })
+
+  it('locks the sliders it is told to lock', function () {
+    render(<LightingControl lighting={LIGHTING} locked={['azimuth', 'elevation']} onChange={() => {}} />)
+    expect(screen.getByRole('slider', { name: /sun azimuth/i }).disabled).to.equal(true)
+    expect(screen.getByRole('slider', { name: /sun elevation/i }).disabled).to.equal(true)
+    expect(screen.getByRole('slider', { name: /exaggeration/i }).disabled).to.equal(false)
+  })
+
   it('reports a moved slider as a lighting change', function () {
     const changes = []
     render(<LightingControl lighting={LIGHTING} onChange={change => changes.push(change)} />)

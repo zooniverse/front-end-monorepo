@@ -115,6 +115,18 @@ function GeoMapViewerContainer ({
     }
   }, [geoJSONData, latest?.annotations])
 
+  // Tell the time task which day it is at the subject, and where the subject is.
+  const sunTimeTask = activeStepTasks.find(task => task?.type === 'sunTime')
+  const subjectDate = geoJSONData?.lighting?.date
+  const subjectBbox = geoJSONData?.bbox
+  useEffect(() => {
+    if (!sunTimeTask) return
+    const [west, south, east, north] = subjectBbox ?? []
+    sunTimeTask.setPlace(subjectDate && subjectBbox
+      ? { date: subjectDate, latitude: (south + north) / 2, longitude: (west + east) / 2 }
+      : null)
+  }, [sunTimeTask, subjectDate, subjectBbox])
+
   function handleFeaturesChange(updatedFeatureCollection) {
     const geoAnnotation = latest?.annotations?.find(annotation => annotation?.taskType === 'geoDrawing')
     if (geoAnnotation && updatedFeatureCollection) {
@@ -161,6 +173,7 @@ function GeoMapViewerContainer ({
         photoGeoJSON={photoGeoJSON}
         projection={projection}
         subjectId={subject.id}
+        sunTimeTask={sunTimeTask}
         tileLayers={tileLayers}
         viewConfig={viewConfig}
         onFeaturesChange={handleFeaturesChange}
