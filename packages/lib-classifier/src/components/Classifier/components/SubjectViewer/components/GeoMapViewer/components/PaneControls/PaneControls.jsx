@@ -8,6 +8,12 @@ const ControlsBox = styled(Box)`
   top: 23px;
   right: 20px;
   z-index: 1;
+  // The box is as wide as its widest control. Clicks in its gaps go to the pane beneath.
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
 `
 
 function PaneControls({ children, label }) {

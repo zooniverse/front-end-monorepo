@@ -14,13 +14,19 @@ import { countTiePoints, getTiePointStyle, isTiePointFeature, renumberTiePoints 
 function readPairs(source) {
   return source.getFeatures()
     .filter(isTiePointFeature)
-    .map(feature => ({ pair: feature.get('pair'), x: feature.get('x'), y: feature.get('y') }))
+    .map(feature => ({
+      pair: feature.get('pair'),
+      x: feature.get('x'),
+      y: feature.get('y'),
+      coordinate: feature.getGeometry().getCoordinates()
+    }))
     .sort((a, b) => a.pair - b.pair)
 }
 
 function isSamePairs(a, b) {
   return a.length === b.length && a.every((item, index) => (
-    item.pair === b[index].pair && item.x === b[index].x && item.y === b[index].y
+    item.pair === b[index].pair && item.x === b[index].x && item.y === b[index].y &&
+      item.coordinate[0] === b[index].coordinate[0] && item.coordinate[1] === b[index].coordinate[1]
   ))
 }
 

@@ -211,6 +211,13 @@
         "clickToContinue": "Click to continue measuring",
         "clickToStart": "Click to start measuring"
       },
+      "PhotoPreviewControl": {
+        "fromPairs": "Placed from your {{count}} pairs",
+        "fromSubject": "Placed from the earlier rough fit",
+        "needsPairs": "Mark {{count}} pairs to preview",
+        "opacity": "Photo opacity",
+        "preview": "Preview photo on map"
+      },
       "RecenterButton": {
         "ariaLabel": "Recenter to features"
       },

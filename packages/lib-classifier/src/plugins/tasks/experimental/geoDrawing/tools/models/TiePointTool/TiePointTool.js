@@ -10,6 +10,8 @@ const TiePointTool = types
     label: types.optional(types.string, ''),
     max: countType(DEFAULT_MAX_PAIRS),
     min: countType(0),
+    // Offers to lay the photo over the map, placed by the pairs drawn so far.
+    preview: types.optional(types.boolean, false),
     type: types.literal('TiePoint')
   })
   .views(self => ({

@@ -37,6 +37,11 @@ describe('Model > TiePointTool', function () {
     expect(tool.max).to.equal(4)
   })
 
+  it('should offer no photo preview unless the workflow asks for one', function () {
+    expect(TiePointTool.create({ type: 'TiePoint' }).preview).to.equal(false)
+    expect(TiePointTool.create({ type: 'TiePoint', preview: true }).preview).to.equal(true)
+  })
+
   it('should not allow creation when max is 0', function () {
     const tool = TiePointTool.create({ type: 'TiePoint', max: 0 })
     expect(tool.canCreate).to.equal(false)

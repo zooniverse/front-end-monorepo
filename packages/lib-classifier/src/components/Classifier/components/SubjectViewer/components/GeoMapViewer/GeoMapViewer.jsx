@@ -16,6 +16,7 @@ import MeasureButton from './components/MeasureButton'
 import OverlayLayerControl from './components/OverlayLayerControl'
 import PaneControls from './components/PaneControls'
 import PhotoPane, { getTransformRotation } from './components/PhotoPane'
+import PhotoPreviewControl from './components/PhotoPreviewControl'
 import RecenterButton from './components/RecenterButton'
 import ResetButton from './components/ResetButton'
 import RotateButton from './components/RotateButton'
@@ -28,6 +29,7 @@ import getGridAzimuth from './helpers/getGridAzimuth'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
+import { fitPhotoTransform } from './helpers/photoTransform'
 import resolveViewConfig, { CODE_VIEW_DEFAULTS, subjectViewTier } from './helpers/resolveViewConfig'
 import { rotateView, zoomView } from './helpers/viewActions'
 
@@ -35,6 +37,7 @@ import useMapCursor from './hooks/useMapCursor'
 import useMapInteractions from './hooks/useMapInteractions'
 import useMapSelection from './hooks/useMapSelection'
 import useOLMap, { isUsableOverlayDescriptor } from './hooks/useOLMap'
+import usePhotoOverlay from './hooks/usePhotoOverlay'
 import useSelectionLayer from './hooks/useSelectionLayer'
 import useTiePoints from './hooks/useTiePoints'
 import useZoomLimits from './hooks/useZoomLimits'
@@ -87,6 +90,18 @@ function sanitizeProperties(properties = {}) {
 const EMPTY_TILE_LAYERS = []
 const EMPTY_OVERLAY_LAYERS = []
 const SUN_LOCKED = ['azimuth', 'elevation']
+const DEFAULT_PREVIEW_OPACITY = 0.6
+
+// Where the sun stood when the subject's photo was taken, when the subject says so.
+function getSubjectSun(geoJSON) {
+  const { azimuth, elevation } = geoJSON?.lighting ?? {}
+  const [west, south, east, north] = geoJSON?.bbox ?? []
+  if (![azimuth, elevation, west, south, east, north].every(Number.isFinite)) return null
+  return {
+    sun: { azimuth, elevation },
+    place: { latitude: (south + north) / 2, longitude: (west + east) / 2 }
+  }
+}
 
 function GeoMapViewer({
   geoDrawingTask,
@@ -177,13 +192,39 @@ function GeoMapViewer({
   })
 
   const isTiePointToolActive = activeToolType === 'TiePoint'
+  const [isPreviewShown, setIsPreviewShown] = useState(false)
+  const [previewOpacity, setPreviewOpacity] = useState(DEFAULT_PREVIEW_OPACITY)
+  // Placing is locked while the photo covers the map.
   const tiePoints = useTiePoints({
     map,
     source,
     layer,
     select,
     geoDrawingTask,
-    isActive: isTiePointToolActive && !isMeasureModeActive
+    isActive: isTiePointToolActive && !isMeasureModeActive && !isPreviewShown
+  })
+
+  // The photo is placed by the pairs drawn so far, or by the subject's own transform until there are enough.
+  const photoUrl = photoGeoJSON?.image?.url
+  const photoTransform = photoGeoJSON?.transform
+  const placement = useMemo(() => {
+    const fitted = fitPhotoTransform(tiePoints.pairs)
+    if (fitted) return { from: 'pairs', matrix: fitted }
+    const isInViewProjection = photoTransform?.projection === resolvedView.projection
+    return isInViewProjection && photoTransform.matrix ? { from: 'subject', matrix: photoTransform.matrix } : null
+  }, [tiePoints.pairs, photoTransform, resolvedView.projection])
+  const offersPreview = !!photoUrl && isTiePointToolActive && !!geoDrawingTask.activeTool.preview
+
+  useEffect(() => {
+    if (!placement || !offersPreview) setIsPreviewShown(false)
+  }, [placement, offersPreview])
+
+  usePhotoOverlay({
+    map,
+    url: photoUrl,
+    matrix: placement?.matrix,
+    opacity: previewOpacity,
+    isShown: isPreviewShown && offersPreview
   })
 
   useMapCursor({
@@ -215,9 +256,11 @@ function GeoMapViewer({
     setLighting(current => ({ ...current, ...change }))
   }, [])
 
-  // A time task puts the sun where it stood at the chosen time; the map draws it in its own frame.
-  const sun = sunTimeTask?.sun
-  const sunPlace = sunTimeTask?.place
+  // A time task puts the sun where it stood at the chosen time, and a subject may bring its photo's sun.
+  // Both count from true north; the map draws the sun in its own frame.
+  const subjectSun = useMemo(() => getSubjectSun(geoJSON), [geoJSON])
+  const sun = sunTimeTask?.sun ?? subjectSun?.sun
+  const sunPlace = sunTimeTask?.place ?? subjectSun?.place
   const drawnLighting = useMemo(() => {
     if (!map || !sun || !sunPlace) return lighting
     const position = [sunPlace.longitude, sunPlace.latitude]
@@ -406,6 +449,16 @@ function GeoMapViewer({
         <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />
         <CoordinateInput onGoSubmit={handleCoordinateGo} />
       </Box>
+      {offersPreview && (
+        <PhotoPreviewControl
+          isShown={isPreviewShown}
+          opacity={previewOpacity}
+          pairCount={tiePoints.pairs.length}
+          placedFrom={placement?.from}
+          onOpacityChange={setPreviewOpacity}
+          onToggle={setIsPreviewShown}
+        />
+      )}
       {isHillshadeActive && (
         <LightingControl
           lighting={shownLighting}
