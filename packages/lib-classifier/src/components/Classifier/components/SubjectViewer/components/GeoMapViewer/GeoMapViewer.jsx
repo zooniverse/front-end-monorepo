@@ -14,6 +14,7 @@ import LayerControl from './components/LayerControl'
 import LightingControl from './components/LightingControl'
 import MeasureButton from './components/MeasureButton'
 import OverlayLayerControl from './components/OverlayLayerControl'
+import PhotoPane from './components/PhotoPane'
 import RecenterButton from './components/RecenterButton'
 import ResetButton from './components/ResetButton'
 import UnitSelect from './components/UnitSelect'
@@ -58,6 +59,20 @@ const ControlsBox = styled(Box)`
   z-index: 1;
 `
 
+const Panes = styled.div`
+  display: grid;
+  gap: 8px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: 100%;
+  min-height: 400px;
+`
+
+const MapPane = styled.div`
+  min-height: 400px;
+  position: relative;
+`
+
 const MapContainer = styled.div`
   height: 100%;
   min-height: 400px;
@@ -83,6 +98,7 @@ function GeoMapViewer({
   onMapReady = undefined,
   onSelectedFeatureChange = undefined,
   overlayLayers = EMPTY_OVERLAY_LAYERS,
+  photoGeoJSON = undefined,
   projection = undefined,
   tileLayers = EMPTY_TILE_LAYERS,
   viewConfig = undefined
@@ -315,34 +331,39 @@ function GeoMapViewer({
 
   return (
     <StyledBox forwardedAs='section' fill>
-      <ControlsBox align='end'>
-        <ZoomInButton disabled={atMaxZoom} onClick={() => handleZoom(1)} />
-        <ZoomOutButton disabled={atMinZoom} onClick={() => handleZoom(-1)} />
-        <MeasureButton active={isMeasureModeActive} onClick={handleToggleMeasureMode} />
-        <LayerControl
-          layers={tileLayers}
-          activeIndex={currentLayerIndex}
-          onChange={setCurrentLayerIndex}
-        />
-        <OverlayLayerControl
-          overlays={usableOverlayLayers}
-          visibility={overlayVisibility}
-          onToggle={handleOverlayToggle}
-        />
-        {geoJSON && (
-          <>
-            <RecenterButton onClick={handleRecenter} />
-            {hasGeoDrawingTask && <ResetButton onClick={handleReset} />}
-          </>
-        )}
-      </ControlsBox>
-      <MapContainer
-        ref={containerRef}
-        aria-label={t('SubjectViewer.GeoMapViewer.mapLabel')}
-        role='region'
-        className='map-container'
-        tabIndex={0}
-      />
+      <Panes>
+        <MapPane>
+          <ControlsBox align='end'>
+            <ZoomInButton disabled={atMaxZoom} onClick={() => handleZoom(1)} />
+            <ZoomOutButton disabled={atMinZoom} onClick={() => handleZoom(-1)} />
+            <MeasureButton active={isMeasureModeActive} onClick={handleToggleMeasureMode} />
+            <LayerControl
+              layers={tileLayers}
+              activeIndex={currentLayerIndex}
+              onChange={setCurrentLayerIndex}
+            />
+            <OverlayLayerControl
+              overlays={usableOverlayLayers}
+              visibility={overlayVisibility}
+              onToggle={handleOverlayToggle}
+            />
+            {geoJSON && (
+              <>
+                <RecenterButton onClick={handleRecenter} />
+                {hasGeoDrawingTask && <ResetButton onClick={handleReset} />}
+              </>
+            )}
+          </ControlsBox>
+          <MapContainer
+            ref={containerRef}
+            aria-label={t('SubjectViewer.GeoMapViewer.mapLabel')}
+            role='region'
+            className='map-container'
+            tabIndex={0}
+          />
+        </MapPane>
+        {photoGeoJSON?.image && <PhotoPane image={photoGeoJSON.image} />}
+      </Panes>
       <Box direction='row' align='center' gap='small' margin={{ top: 'xsmall' }}>
         <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />
         <CoordinateInput onGoSubmit={handleCoordinateGo} />
@@ -373,6 +394,9 @@ GeoMapViewer.propTypes = {
       fill: shape({ color: string })
     })
   })),
+  photoGeoJSON: shape({
+    image: shape({ url: string.isRequired, width: number, height: number })
+  }),
   projection: string,
   tileLayers: arrayOf(shape({
     type: string.isRequired,

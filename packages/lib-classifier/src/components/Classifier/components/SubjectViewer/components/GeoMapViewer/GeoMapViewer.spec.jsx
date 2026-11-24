@@ -7,11 +7,12 @@ import { transformExtent } from 'ol/proj'
 import GeoTIFF from 'ol/source/GeoTIFF'
 import OSM from 'ol/source/OSM'
 import TileWMS from 'ol/source/TileWMS'
-import Meta, { Default, WithGeoDrawingTask, WithGeoDrawingLineStringTask, WithGeoDrawingPointCreationTask, WithoutGeoDrawingTask } from './GeoMapViewer.stories'
+import Meta, { Default, SideBySide, WithGeoDrawingTask, WithGeoDrawingLineStringTask, WithGeoDrawingPointCreationTask, WithoutGeoDrawingTask } from './GeoMapViewer.stories'
 import GeoMapViewer from './GeoMapViewer'
 import GeoDrawingTask from '@plugins/tasks/experimental/geoDrawing/task/models/GeoDrawingTask'
 
 const DefaultStory = composeStory(Default, Meta)
+const SideBySideStory = composeStory(SideBySide, Meta)
 const WithGeoDrawingTaskStory = composeStory(WithGeoDrawingTask, Meta)
 
 describe('Component > GeoMapViewer', function () {
@@ -37,6 +38,26 @@ describe('Component > GeoMapViewer', function () {
         expect(screen.getByRole('region', { name: 'Interactive map' })).to.exist
       })
       expect(screen.queryByRole('button', { name: 'Reset features to original position' })).to.not.exist
+    })
+  })
+
+  describe('air photo pane', function () {
+    it('should not show an air photo pane when the subject has no photo', async function () {
+      render(<DefaultStory />)
+      await waitFor(() => {
+        expect(screen.getByRole('region', { name: 'Interactive map' })).to.exist
+      })
+      expect(screen.queryByRole('region', { name: 'Air photo' })).to.not.exist
+    })
+
+    it('should show the air photo pane after the map when the photo GeoJSON has an image', async function () {
+      render(<SideBySideStory />)
+      await waitFor(() => {
+        expect(screen.getByRole('region', { name: 'Air photo' })).to.exist
+      })
+      const [map, photo] = screen.getAllByRole('region')
+      expect(map.getAttribute('aria-label')).to.equal('Interactive map')
+      expect(photo.getAttribute('aria-label')).to.equal('Air photo')
     })
   })
 

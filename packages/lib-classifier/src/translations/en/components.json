@@ -177,6 +177,7 @@
     },
     "GeoMapViewer": {
       "mapLabel": "Interactive map",
+      "photoLabel": "Air photo",
       "CoordinateInput": {
         "error": {
           "invalidFormat": "Coordinates must be in \"latitude, longitude\" format (44.98, -93.22)"

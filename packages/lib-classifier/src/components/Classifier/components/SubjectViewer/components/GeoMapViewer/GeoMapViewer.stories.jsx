@@ -150,6 +150,27 @@ export const SubjectViewOverrides = {
   }
 }
 
+export const SideBySide = {
+  args: {
+    tileLayers: ANTARCTIC_TILE_LAYERS,
+    geoJSON: {
+      type: 'FeatureCollection',
+      features: [],
+      bbox: [162.20121, -77.75977, 162.64084, -77.66618],
+      view: { projection: 'EPSG:3031' }
+    },
+    photoGeoJSON: {
+      type: 'FeatureCollection',
+      features: [],
+      image: {
+        url: 'https://tiles.notable.science:8632/cog/photo-test.tif',
+        width: 2048,
+        height: 2048
+      }
+    }
+  }
+}
+
 export const WithGeoDrawingTask = {
   args: {
     geoDrawingTask: GeoDrawingTask.create({
