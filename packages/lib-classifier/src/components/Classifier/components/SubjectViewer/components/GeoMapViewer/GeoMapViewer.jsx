@@ -15,7 +15,7 @@ import LightingControl from './components/LightingControl'
 import MeasureButton from './components/MeasureButton'
 import OverlayLayerControl from './components/OverlayLayerControl'
 import PaneControls from './components/PaneControls'
-import PhotoPane from './components/PhotoPane'
+import PhotoPane, { getTransformRotation } from './components/PhotoPane'
 import RecenterButton from './components/RecenterButton'
 import ResetButton from './components/ResetButton'
 import RotateButton from './components/RotateButton'
@@ -374,7 +374,11 @@ function GeoMapViewer({
           />
         </MapPane>
         {photoGeoJSON?.image && (
-          <PhotoPane image={photoGeoJSON.image} tiePoints={tiePoints} />
+          <PhotoPane
+            image={photoGeoJSON.image}
+            rotation={(resolvedView.rotation ?? 0) + getTransformRotation(photoGeoJSON.transform)}
+            tiePoints={tiePoints}
+          />
         )}
       </Panes>
       <Box direction='row' align='center' gap='small' margin={{ top: 'xsmall' }}>
@@ -408,7 +412,8 @@ GeoMapViewer.propTypes = {
     })
   })),
   photoGeoJSON: shape({
-    image: shape({ url: string.isRequired, width: number, height: number })
+    image: shape({ url: string.isRequired, width: number, height: number }),
+    transform: shape({ matrix: arrayOf(number), projection: string, type: string })
   }),
   projection: string,
   tileLayers: arrayOf(shape({

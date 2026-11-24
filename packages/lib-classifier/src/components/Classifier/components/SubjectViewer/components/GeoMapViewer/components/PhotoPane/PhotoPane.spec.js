@@ -1,4 +1,4 @@
-import { clampToExtent, fromImagePixel, getPhotoCursor, toImagePixel } from './PhotoPane'
+import { clampToExtent, fromImagePixel, getPhotoCursor, getTransformRotation, toImagePixel } from './PhotoPane'
 
 describe('Component > GeoMapViewer > PhotoPane', function () {
   // A 2048 x 2048 photo as its source reports it: x runs right from 0, y runs up to 0.
@@ -36,6 +36,32 @@ describe('Component > GeoMapViewer > PhotoPane', function () {
     it('should bring a spot dragged off the photo back to its nearest edge', function () {
       expect(clampToExtent([-40, 25], extent)).to.deep.equal([0, 0])
       expect(clampToExtent([3000, -3000], extent)).to.deep.equal([2048, -2048])
+    })
+  })
+
+  describe('getTransformRotation', function () {
+    it('should be 0 for a photo with no transform', function () {
+      expect(getTransformRotation(undefined)).to.equal(0)
+      expect(getTransformRotation({ matrix: [] })).to.equal(0)
+    })
+
+    it('should be 0 when the top of the photo points at the map\'s north', function () {
+      expect(getTransformRotation({ matrix: [2, 0, 500, 0, -2, 900] })).to.equal(0)
+    })
+
+    it('should be 90 when the top of the photo points at the map\'s east', function () {
+      expect(getTransformRotation({ matrix: [0, 2, 500, -2, 0, 900] })).to.equal(90)
+    })
+
+    it('should read a turn to the right as a positive angle, whatever the scale', function () {
+      const matrix = [1.4375, -1.0833, 404331.6519, -1.0833, -1.4375, -1274792.358]
+      expect(getTransformRotation({ matrix })).to.be.closeTo(37, 0.01)
+    })
+
+    it('should read a turn to the left as a negative angle', function () {
+      const turn = (-52 * Math.PI) / 180
+      const matrix = [0.9 * Math.cos(turn), 0.9 * Math.sin(turn), 0, -0.9 * Math.sin(turn), -0.9 * Math.cos(turn), 0]
+      expect(getTransformRotation({ matrix })).to.be.closeTo(-52, 0.0001)
     })
   })
 

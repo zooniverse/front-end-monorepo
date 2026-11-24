@@ -44,9 +44,17 @@ const PhotoContainer = styled.div`
   min-height: 400px;
 `
 
-function fitWholePhoto(photoMap, view) {
-  view.setRotation(0)
+function fitWholePhoto(photoMap, view, rotation = 0) {
+  view.setRotation((rotation * Math.PI) / 180)
   view.fit(view.getProjection().getExtent(), { size: photoMap.getSize() })
+}
+
+// The map bearing the photo's top edge points at, in degrees clockwise from the map's north.
+// A transform's matrix [a, b, tx, d, e, ty] places a photo pixel on the map: east = a*x + b*y + tx, north = d*x + e*y + ty.
+export function getTransformRotation(transform) {
+  const [a, , , d] = transform?.matrix ?? []
+  if (!Number.isFinite(a) || !Number.isFinite(d) || (a === 0 && d === 0)) return 0
+  return (Math.atan2(-d, a) * 180) / Math.PI
 }
 
 // Image pixels count from the photo's top left corner; the pane's coordinates count up from its bottom left.
@@ -72,7 +80,7 @@ export function getPhotoCursor({ isDragging = false, isOverSelected = false, isO
 
 const NO_PHOTO = { map: null, markers: null, extent: null, deleteOverlay: null }
 
-function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
+function PhotoPane({ image, rotation = 0, tiePoints = NO_TIE_POINTS }) {
   const containerRef = useRef()
   const [state, setState] = useState(NO_PHOTO)
   const { map, markers, extent, deleteOverlay } = state
@@ -167,7 +175,7 @@ function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
         constrainRotation: false,
         projection: new Projection({ code: PHOTO_PROJECTION_CODE, units: 'pixels', extent: photoExtent })
       })
-      fitWholePhoto(photoMap, view)
+      fitWholePhoto(photoMap, view, rotation)
       photoMap.setView(view)
       setState(current => ({ ...current, extent: photoExtent }))
     }).catch((error) => console.error(error))
@@ -178,7 +186,7 @@ function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
       photoMap.setTarget(undefined)
       setState(NO_PHOTO)
     }
-  }, [url, deleteLabel])
+  }, [url, rotation, deleteLabel])
 
   useEffect(() => {
     if (!markers || !extent) return
@@ -202,7 +210,7 @@ function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
         <ZoomOutButton onClick={() => map && zoomView(map.getView(), -1)} />
         <RotateButton direction='left' onClick={() => map && rotateView(map.getView(), -ROTATION_STEP_DEGREES)} />
         <RotateButton direction='right' onClick={() => map && rotateView(map.getView(), ROTATION_STEP_DEGREES)} />
-        <ResetViewButton onClick={() => map && fitWholePhoto(map, map.getView())} />
+        <ResetViewButton onClick={() => map && fitWholePhoto(map, map.getView(), rotation)} />
       </PaneControls>
       <PhotoContainer
         ref={containerRef}
@@ -221,6 +229,7 @@ PhotoPane.propTypes = {
     width: number,
     height: number
   }),
+  rotation: number,
   tiePoints: shape({
     canPlace: bool,
     deletePair: func,

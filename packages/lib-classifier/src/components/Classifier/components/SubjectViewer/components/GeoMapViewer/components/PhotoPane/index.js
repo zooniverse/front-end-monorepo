@@ -1,1 +1,1 @@
-export { default } from './PhotoPane'
+export { default, getTransformRotation } from './PhotoPane'
