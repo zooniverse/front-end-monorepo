@@ -29,6 +29,7 @@ export function storeMapper(classifierStore) {
   const configuredOverlayLayers = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.overlay_layers
   const overlayLayers = Array.isArray(configuredOverlayLayers) ? configuredOverlayLayers : EMPTY_OVERLAY_LAYERS
   const projection = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.projection
+  const viewConfig = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.view
 
   const latest = subject?.stepHistory.latest
 
@@ -39,7 +40,8 @@ export function storeMapper(classifierStore) {
     overlayLayers,
     projection,
     subject,
-    tileLayers
+    tileLayers,
+    viewConfig
   }
 }
 
@@ -56,7 +58,8 @@ function GeoMapViewerContainer ({
     overlayLayers,
     projection,
     subject,
-    tileLayers
+    tileLayers,
+    viewConfig
   } = useStores(storeMapper)
   const {
     data,
@@ -132,6 +135,7 @@ function GeoMapViewerContainer ({
         projection={projection}
         subjectId={subject.id}
         tileLayers={tileLayers}
+        viewConfig={viewConfig}
         onFeaturesChange={handleFeaturesChange}
         onMapExtentChange={handleMapExtentChange}
         onSelectedFeatureChange={handleSelectedFeatureChange}

@@ -1,3 +1,5 @@
+import { getCenter } from 'ol/extent'
+
 import { MAX_FIT_ZOOM } from './constants'
 
 export function selectFirstFeature(select, features) {
@@ -24,8 +26,15 @@ export function clearSelectedFeature(select) {
   select.dispatchEvent({ type: 'select', selected: [], deselected })
 }
 
-export function fitViewToExtent(map, extent, duration) {
-  map.getView().fit(extent, {
+export function fitViewToExtent(map, extent, duration, zoom) {
+  const view = map.getView()
+  if (zoom !== undefined) {
+    view.cancelAnimations()
+    view.setCenter(getCenter(extent))
+    view.setZoom(zoom)
+    return
+  }
+  view.fit(extent, {
     padding: [32, 32, 32, 32],
     maxZoom: MAX_FIT_ZOOM,
     duration

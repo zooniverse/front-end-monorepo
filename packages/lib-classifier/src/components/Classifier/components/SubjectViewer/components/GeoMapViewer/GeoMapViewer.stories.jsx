@@ -109,6 +109,47 @@ export const WithOverlayLayers = {
   }
 }
 
+const WORKFLOW_VIEW = {
+  bbox: [-91.05, 47.96, -90.97, 48.01],
+  zoom: 9,
+  minZoom: 5,
+  maxZoom: 15
+}
+
+export const WorkflowViewDefaults = {
+  args: {
+    viewConfig: WORKFLOW_VIEW,
+    geoJSON: {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-91.0125, 47.9847] },
+          properties: {}
+        }
+      ]
+    }
+  }
+}
+
+export const SubjectViewOverrides = {
+  args: {
+    viewConfig: WORKFLOW_VIEW,
+    geoJSON: {
+      type: 'FeatureCollection',
+      bbox: [-90.60, 47.90, -90.50, 47.95],
+      view: { zoom: 13, minZoom: 10 },
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-90.55, 47.925] },
+          properties: {}
+        }
+      ]
+    }
+  }
+}
+
 export const WithGeoDrawingTask = {
   args: {
     geoDrawingTask: GeoDrawingTask.create({

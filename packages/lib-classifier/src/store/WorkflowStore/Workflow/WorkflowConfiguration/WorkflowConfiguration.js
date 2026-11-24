@@ -39,7 +39,8 @@ const WorkflowConfiguration = types.snapshotProcessor(
         ),
         projection: types.maybe(types.string),
         tile_layers: types.maybe(types.frozen([])),
-        overlay_layers: types.maybe(types.frozen([]))
+        overlay_layers: types.maybe(types.frozen([])),
+        view: types.maybe(types.frozen({}))
       })
     )
   })
