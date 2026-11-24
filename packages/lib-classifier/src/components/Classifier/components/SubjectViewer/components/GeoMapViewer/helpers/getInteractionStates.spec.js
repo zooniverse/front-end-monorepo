@@ -59,6 +59,14 @@ describe('helpers > getInteractionStates', function () {
     })
   })
 
+  describe('when the TiePoint tool is active with creation enabled and measure mode is off', function () {
+    it('places points the way the Point tool does', function () {
+      expect(getInteractionStates({ activeToolType: 'TiePoint', isMeasureModeActive: false, canCreatePoints: true })).to.deep.equal(
+        getInteractionStates({ activeToolType: 'Point', isMeasureModeActive: false, canCreatePoints: true })
+      )
+    })
+  })
+
   describe('when the Point tool is active with creation disabled (move-only) and measure mode is off', function () {
     it('enables Select and the point-feature interactions; disables Draw, Modify, Measure', function () {
       expect(getInteractionStates({ activeToolType: 'Point', isMeasureModeActive: false })).to.deep.equal({

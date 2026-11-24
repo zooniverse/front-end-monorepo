@@ -21,6 +21,12 @@ describe('helpers > getFeatureStyle', function () {
     expect(getFeatureStyle({ feature: line, geoDrawingTask: null, isSelected: false })).to.be.an('array')
   })
 
+  it('should draw a tie point as a marker numbered with its pair', function () {
+    const feature = new Feature({ geometry: new Point([1, 2]), pair: 2 })
+    const [style] = getFeatureStyle({ feature, geoDrawingTask: null, isSelected: false })
+    expect(style.getText().getText()).to.equal('2')
+  })
+
   it('should return null when there is no geometry to draw', function () {
     expect(getFeatureStyle({ feature: new Feature({}), geoDrawingTask: null, isSelected: false })).to.equal(null)
   })

@@ -35,6 +35,7 @@ import useMapInteractions from './hooks/useMapInteractions'
 import useMapSelection from './hooks/useMapSelection'
 import useOLMap, { isUsableOverlayDescriptor } from './hooks/useOLMap'
 import useSelectionLayer from './hooks/useSelectionLayer'
+import useTiePoints from './hooks/useTiePoints'
 import useZoomLimits from './hooks/useZoomLimits'
 
 const StyledBox = styled(Box)`
@@ -172,6 +173,16 @@ function GeoMapViewer({
     ariaLabel: t('SubjectViewer.GeoMapViewer.DeleteOverlay.ariaLabel')
   })
 
+  const isTiePointToolActive = activeToolType === 'TiePoint'
+  const tiePoints = useTiePoints({
+    map,
+    source,
+    layer,
+    select,
+    geoDrawingTask,
+    isActive: isTiePointToolActive && !isMeasureModeActive
+  })
+
   useMapCursor({
     map,
     layer,
@@ -179,7 +190,7 @@ function GeoMapViewer({
     draw,
     modify,
     moveToClick,
-    pointDraw,
+    pointDraw: isTiePointToolActive ? tiePoints.placer : pointDraw,
     geoDrawingTask,
     hasGeoDrawingTask,
     activeToolType,
@@ -362,7 +373,14 @@ function GeoMapViewer({
             tabIndex={0}
           />
         </MapPane>
-        {photoGeoJSON?.image && <PhotoPane image={photoGeoJSON.image} />}
+        {photoGeoJSON?.image && (
+          <PhotoPane
+            image={photoGeoJSON.image}
+            onPhotoClick={tiePoints.completePair}
+            pendingPair={tiePoints.pendingPair}
+            tiePoints={tiePoints.pairs}
+          />
+        )}
       </Panes>
       <Box direction='row' align='center' gap='small' margin={{ top: 'xsmall' }}>
         <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />

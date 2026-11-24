@@ -1,6 +1,7 @@
 function getInteractionStates({ activeToolType, isMeasureModeActive, canCreatePoints = false }) {
   const isDrawing = activeToolType === 'SegmentedLine' && !isMeasureModeActive
-  const isPointDrawing = activeToolType === 'Point' && canCreatePoints && !isMeasureModeActive
+  const placesPoints = activeToolType === 'Point' || activeToolType === 'TiePoint'
+  const isPointDrawing = placesPoints && canCreatePoints && !isMeasureModeActive
 
   return {
     measure: isMeasureModeActive,
