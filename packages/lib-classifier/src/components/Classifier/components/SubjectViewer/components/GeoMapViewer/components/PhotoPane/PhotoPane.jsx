@@ -23,6 +23,7 @@ import { ROTATION_STEP_DEGREES } from '../../helpers/constants'
 import createDeleteOverlay from '../../helpers/createDeleteOverlay'
 import { FEATURE_HIT_TOLERANCE_PX } from '../../helpers/createGeoLineStringInteraction'
 import createPaneInteractions from '../../helpers/createPaneInteractions'
+import { isPixelNearPointCenter } from '../../helpers/hitTesting'
 import { getTiePointStyle } from '../../helpers/tiePoints'
 import { rotateView, zoomView } from '../../helpers/viewActions'
 
@@ -38,7 +39,7 @@ const Pane = styled.div`
 
 const PhotoContainer = styled.div`
   background: #222;
-  cursor: ${props => props.$placing ? 'crosshair' : 'auto'};
+  cursor: default;
   height: 100%;
   min-height: 400px;
 `
@@ -61,6 +62,14 @@ export function clampToExtent([x, y], [west, south, east, north]) {
   return [Math.min(Math.max(x, west), east), Math.min(Math.max(y, south), north)]
 }
 
+// The same pointer the map shows over its own points.
+export function getPhotoCursor({ isDragging = false, isOverSelected = false, isOverMarker = false, canPlace = false, isOnPhoto = false } = {}) {
+  if (isDragging) return 'grabbing'
+  if (isOverSelected) return 'grab'
+  if (isOverMarker) return 'pointer'
+  return canPlace && isOnPhoto ? 'crosshair' : 'default'
+}
+
 const NO_PHOTO = { map: null, markers: null, extent: null, deleteOverlay: null }
 
 function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
@@ -69,7 +78,7 @@ function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
   const { map, markers, extent, deleteOverlay } = state
   const { t } = useTranslation('components')
   const url = image?.url
-  const { canPlace, pairs, pendingPhoto, selectedPair } = tiePoints
+  const { pairs, pendingPhoto, selectedPair } = tiePoints
   const deleteLabel = t('SubjectViewer.GeoMapViewer.DeleteOverlay.ariaLabel')
   // The pane's listeners are bound once per photo; they read the latest tie points through this.
   const latest = useRef(tiePoints)
@@ -105,10 +114,29 @@ function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
     })
     let photoExtent = null
 
+    function showCursor(state) {
+      photoMap.getViewport().style.cursor = getPhotoCursor(state)
+    }
+
+    photoMap.on('pointermove', (event) => {
+      if (event.dragging) return
+      const hovered = markerSource.getFeatures().filter(feature => !feature.get('pending') && isPixelNearPointCenter({
+        pixel: event.pixel,
+        pointPixel: photoMap.getPixelFromCoordinate(feature.getGeometry().getCoordinates())
+      }))
+      showCursor({
+        isOverSelected: hovered.some(feature => feature.get('selected')),
+        isOverMarker: hovered.length > 0,
+        canPlace: latest.current.canPlace,
+        isOnPhoto: !!photoExtent && containsCoordinate(photoExtent, event.coordinate)
+      })
+    })
+    translate.on('translatestart', () => showCursor({ isDragging: true }))
     translate.on('translating', (event) => {
       photoDeleteOverlay.show(event.features.item(0).getGeometry().getCoordinates())
     })
     translate.on('translateend', (event) => {
+      showCursor({ isOverSelected: true })
       const feature = event.features.item(0)
       const dropped = clampToExtent(feature.getGeometry().getCoordinates(), photoExtent)
       feature.getGeometry().setCoordinates(dropped)
@@ -178,7 +206,6 @@ function PhotoPane({ image, tiePoints = NO_TIE_POINTS }) {
       </PaneControls>
       <PhotoContainer
         ref={containerRef}
-        $placing={canPlace}
         aria-label={t('SubjectViewer.GeoMapViewer.photoLabel')}
         role='region'
         className='photo-pane'

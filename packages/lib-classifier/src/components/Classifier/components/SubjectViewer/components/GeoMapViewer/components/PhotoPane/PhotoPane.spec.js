@@ -1,4 +1,4 @@
-import { clampToExtent, fromImagePixel, toImagePixel } from './PhotoPane'
+import { clampToExtent, fromImagePixel, getPhotoCursor, toImagePixel } from './PhotoPane'
 
 describe('Component > GeoMapViewer > PhotoPane', function () {
   // A 2048 x 2048 photo as its source reports it: x runs right from 0, y runs up to 0.
@@ -36,6 +36,29 @@ describe('Component > GeoMapViewer > PhotoPane', function () {
     it('should bring a spot dragged off the photo back to its nearest edge', function () {
       expect(clampToExtent([-40, 25], extent)).to.deep.equal([0, 0])
       expect(clampToExtent([3000, -3000], extent)).to.deep.equal([2048, -2048])
+    })
+  })
+
+  describe('getPhotoCursor', function () {
+    it('should show a crosshair where a mark can be placed', function () {
+      expect(getPhotoCursor({ canPlace: true, isOnPhoto: true })).to.equal('crosshair')
+    })
+
+    it('should show a plain arrow where no mark can be placed', function () {
+      expect(getPhotoCursor({ canPlace: false, isOnPhoto: true })).to.equal('default')
+      expect(getPhotoCursor({ canPlace: true, isOnPhoto: false })).to.equal('default')
+    })
+
+    it('should show a pointing hand over a marker', function () {
+      expect(getPhotoCursor({ isOverMarker: true, canPlace: true, isOnPhoto: true })).to.equal('pointer')
+    })
+
+    it('should show an open hand over the selected marker', function () {
+      expect(getPhotoCursor({ isOverSelected: true, isOverMarker: true })).to.equal('grab')
+    })
+
+    it('should show a closed hand while a marker is dragged', function () {
+      expect(getPhotoCursor({ isDragging: true, isOverSelected: true })).to.equal('grabbing')
     })
   })
 })
