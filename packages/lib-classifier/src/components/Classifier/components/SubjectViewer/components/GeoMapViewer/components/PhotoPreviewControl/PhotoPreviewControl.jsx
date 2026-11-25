@@ -8,6 +8,7 @@ function PhotoPreviewControl ({
   isShown = false,
   opacity,
   pairCount = 0,
+  pairsNeeded = MINIMUM_FIT_PAIRS.similarity,
   placedFrom = null,
   onOpacityChange,
   onToggle
@@ -19,7 +20,7 @@ function PhotoPreviewControl ({
   const placedText = {
     pairs: t(`${prefix}.fromPairs`, { count: pairCount }),
     subject: t(`${prefix}.fromSubject`)
-  }[placedFrom] ?? t(`${prefix}.needsPairs`, { count: MINIMUM_FIT_PAIRS })
+  }[placedFrom] ?? t(`${prefix}.needsPairs`, { count: pairsNeeded })
 
   return (
     <Box data-preview-control direction='row' align='center' gap='medium' margin={{ top: 'xsmall' }} wrap>
@@ -51,6 +52,7 @@ PhotoPreviewControl.propTypes = {
   isShown: bool,
   opacity: number.isRequired,
   pairCount: number,
+  pairsNeeded: number,
   placedFrom: oneOf(['pairs', 'subject']),
   onOpacityChange: func.isRequired,
   onToggle: func.isRequired

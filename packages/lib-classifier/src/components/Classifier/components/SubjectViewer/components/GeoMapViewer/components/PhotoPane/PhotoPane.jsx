@@ -80,7 +80,7 @@ export function getPhotoCursor({ isDragging = false, isOverSelected = false, isO
 
 const NO_PHOTO = { map: null, markers: null, extent: null, deleteOverlay: null }
 
-function PhotoPane({ image, rotation = 0, tiePoints = NO_TIE_POINTS }) {
+function PhotoPane({ image, onViewReady = undefined, rotation = 0, tiePoints = NO_TIE_POINTS }) {
   const containerRef = useRef()
   const [state, setState] = useState(NO_PHOTO)
   const { map, markers, extent, deleteOverlay } = state
@@ -188,6 +188,11 @@ function PhotoPane({ image, rotation = 0, tiePoints = NO_TIE_POINTS }) {
     }
   }, [url, rotation, deleteLabel])
 
+  // The photo's view exists once its extent is known.
+  useEffect(() => {
+    onViewReady?.(map && extent ? { map, extent } : null)
+  }, [map, extent, onViewReady])
+
   useEffect(() => {
     if (!markers || !extent) return
     const features = pairs.map(({ pair, x, y }) => (
@@ -229,6 +234,7 @@ PhotoPane.propTypes = {
     width: number,
     height: number
   }),
+  onViewReady: func,
   rotation: number,
   tiePoints: shape({
     canPlace: bool,

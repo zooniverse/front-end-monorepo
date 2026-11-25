@@ -35,7 +35,7 @@ export default function usePhotoOverlay({ map, url, matrix, opacity, isShown }) 
       }
     )
     const source = new GeoTIFF({ sources: [{ url }], projection })
-    const layer = new WebGLTileLayer({ source, properties: { photoOverlay: true, matrix } })
+    const layer = new WebGLTileLayer({ source, opacity, properties: { photoOverlay: true, matrix } })
     let cancelled = false
     source.getView().then(({ extent }) => {
       if (cancelled) return
@@ -49,6 +49,7 @@ export default function usePhotoOverlay({ map, url, matrix, opacity, isShown }) 
       cancelled = true
       map.removeLayer(layer)
       layer.dispose()
+      source.dispose()
       setOverlay(null)
     }
   }, [map, url, matrix, isShown])

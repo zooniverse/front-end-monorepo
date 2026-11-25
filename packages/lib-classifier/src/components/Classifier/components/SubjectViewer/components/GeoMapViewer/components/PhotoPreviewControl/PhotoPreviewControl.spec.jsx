@@ -40,9 +40,14 @@ describe('Component > GeoMapViewer > PhotoPreviewControl', function () {
   })
 
   it('should lock the switch and ask for pairs when there is nothing to place the photo from', function () {
-    setup({ pairCount: 1, placedFrom: null })
+    setup({ pairCount: 1, pairsNeeded: 3, placedFrom: null })
     expect(screen.getByRole('checkbox', { name: 'Preview photo on map' }).disabled).to.equal(true)
     expect(screen.getByText('Mark 3 pairs to preview')).to.exist
+  })
+
+  it('should ask for as many pairs as the fit needs', function () {
+    setup({ pairCount: 1, pairsNeeded: 2, placedFrom: null })
+    expect(screen.getByText('Mark 2 pairs to preview')).to.exist
   })
 
   it('should lock the opacity slider while the preview is off', function () {

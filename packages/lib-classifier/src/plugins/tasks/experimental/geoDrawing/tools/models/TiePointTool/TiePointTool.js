@@ -12,6 +12,8 @@ const TiePointTool = types
     min: countType(0),
     // Offers to lay the photo over the map, placed by the pairs drawn so far.
     preview: types.optional(types.boolean, false),
+    // How the pairs place the photo: 'similarity' shifts, turns and scales it; 'affine' can also stretch and shear it.
+    transform_method: types.optional(types.enumeration(['similarity', 'affine']), 'similarity'),
     type: types.literal('TiePoint')
   })
   .views(self => ({

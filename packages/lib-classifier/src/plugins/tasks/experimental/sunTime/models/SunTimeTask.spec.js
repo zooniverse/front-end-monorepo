@@ -25,6 +25,11 @@ describe('Model > SunTimeTask', function () {
     expect(SunTimeTask.TaskModel.create({ ...sunTimeTask, clock: 'solar' }).clock).to.equal('solar')
   })
 
+  it('should offer the photo preview only when the task asks for it', function () {
+    expect(SunTimeTask.TaskModel.create(sunTimeTask).preview).to.equal(false)
+    expect(SunTimeTask.TaskModel.create({ ...sunTimeTask, preview: true }).preview).to.equal(true)
+  })
+
   describe('Views > defaultAnnotation', function () {
     it('should be a valid annotation with no answer yet', function () {
       const annotation = SunTimeTask.TaskModel.create(sunTimeTask).defaultAnnotation()

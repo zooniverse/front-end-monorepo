@@ -12,6 +12,7 @@ const SunTime = types
   .model('SunTime', {
     annotation: types.safeReference(SunTimeAnnotation),
     clock: types.optional(types.string, DEFAULT_CLOCK),
+    preview: types.optional(types.boolean, false),
     type: types.literal('sunTime')
   })
   .volatile(() => ({

@@ -42,6 +42,11 @@ describe('Model > TiePointTool', function () {
     expect(TiePointTool.create({ type: 'TiePoint', preview: true }).preview).to.equal(true)
   })
 
+  it('should place the photo with a similarity fit unless the workflow asks for an affine one', function () {
+    expect(TiePointTool.create({ type: 'TiePoint' }).transform_method).to.equal('similarity')
+    expect(TiePointTool.create({ type: 'TiePoint', transform_method: 'affine' }).transform_method).to.equal('affine')
+  })
+
   it('should not allow creation when max is 0', function () {
     const tool = TiePointTool.create({ type: 'TiePoint', max: 0 })
     expect(tool.canCreate).to.equal(false)

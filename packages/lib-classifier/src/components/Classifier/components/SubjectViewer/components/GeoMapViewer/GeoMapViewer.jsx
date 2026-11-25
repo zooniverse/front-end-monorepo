@@ -29,10 +29,11 @@ import getGridAzimuth from './helpers/getGridAzimuth'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
-import { fitPhotoTransform } from './helpers/photoTransform'
+import { fitPhotoTransform, MINIMUM_FIT_PAIRS } from './helpers/photoTransform'
 import resolveViewConfig, { CODE_VIEW_DEFAULTS, subjectViewTier } from './helpers/resolveViewConfig'
 import { rotateView, zoomView } from './helpers/viewActions'
 
+import useLinkedViews from './hooks/useLinkedViews'
 import useMapCursor from './hooks/useMapCursor'
 import useMapInteractions from './hooks/useMapInteractions'
 import useMapSelection from './hooks/useMapSelection'
@@ -194,26 +195,31 @@ function GeoMapViewer({
   const isTiePointToolActive = activeToolType === 'TiePoint'
   const [isPreviewShown, setIsPreviewShown] = useState(false)
   const [previewOpacity, setPreviewOpacity] = useState(DEFAULT_PREVIEW_OPACITY)
-  // Placing is locked while the photo covers the map.
   const tiePoints = useTiePoints({
     map,
     source,
     layer,
     select,
     geoDrawingTask,
-    isActive: isTiePointToolActive && !isMeasureModeActive && !isPreviewShown
+    isActive: isTiePointToolActive && !isMeasureModeActive
   })
 
   // The photo is placed by the pairs drawn so far, or by the subject's own transform until there are enough.
   const photoUrl = photoGeoJSON?.image?.url
   const photoTransform = photoGeoJSON?.transform
+  const subjectMatrix = photoTransform?.projection === resolvedView.projection ? photoTransform.matrix : undefined
+  const transformMethod = geoDrawingTask?.activeTool?.transform_method
   const placement = useMemo(() => {
-    const fitted = fitPhotoTransform(tiePoints.pairs)
+    const fitted = fitPhotoTransform(tiePoints.pairs, transformMethod)
     if (fitted) return { from: 'pairs', matrix: fitted }
-    const isInViewProjection = photoTransform?.projection === resolvedView.projection
-    return isInViewProjection && photoTransform.matrix ? { from: 'subject', matrix: photoTransform.matrix } : null
-  }, [tiePoints.pairs, photoTransform, resolvedView.projection])
-  const offersPreview = !!photoUrl && isTiePointToolActive && !!geoDrawingTask.activeTool.preview
+    return subjectMatrix ? { from: 'subject', matrix: subjectMatrix } : null
+  }, [tiePoints.pairs, transformMethod, subjectMatrix])
+  const toolOffersPreview = !!photoUrl && isTiePointToolActive && !!geoDrawingTask.activeTool.preview
+  const offersPreview = toolOffersPreview || (!!photoUrl && !!sunTimeTask?.preview)
+
+  // A photo that comes already placed on the map moves with the map.
+  const [photoView, setPhotoView] = useState(null)
+  useLinkedViews({ map, photo: photoView, matrix: offersPreview ? subjectMatrix : undefined })
 
   useEffect(() => {
     if (!placement || !offersPreview) setIsPreviewShown(false)
@@ -442,6 +448,7 @@ function GeoMapViewer({
             image={photoGeoJSON.image}
             rotation={(resolvedView.rotation ?? 0) + getTransformRotation(photoGeoJSON.transform)}
             tiePoints={tiePoints}
+            onViewReady={setPhotoView}
           />
         )}
       </Panes>
@@ -454,6 +461,7 @@ function GeoMapViewer({
           isShown={isPreviewShown}
           opacity={previewOpacity}
           pairCount={tiePoints.pairs.length}
+          pairsNeeded={MINIMUM_FIT_PAIRS[transformMethod]}
           placedFrom={placement?.from}
           onOpacityChange={setPreviewOpacity}
           onToggle={setIsPreviewShown}
@@ -498,6 +506,7 @@ GeoMapViewer.propTypes = {
   projection: string,
   sunTimeTask: shape({
     place: shape({ date: string, latitude: number, longitude: number }),
+    preview: bool,
     sun: shape({ azimuth: number, elevation: number })
   }),
   tileLayers: arrayOf(shape({
