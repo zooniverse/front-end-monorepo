@@ -1,14 +1,13 @@
-import { Anchor, Box, Text, ThemeContext } from 'grommet'
-import { FormPrevious as BackLinkIcon } from 'grommet-icons'
+import { Box, ThemeContext } from 'grommet'
 import styled, { css } from 'styled-components'
 import { useTranslation } from 'react-i18next'
-import Link from 'next/link'
 
 import { ZooniverseLogotype } from '@zooniverse/react-components'
 import ContainerBox from './ContainerBox'
 import HeaderLink from '../HeaderLinkAndButton/HeaderLink'
 
 const HeaderBreakpoint = '36rem'
+const MobileBreakpoint = '72rem'
 
 const StyledLogo = styled(ZooniverseLogotype)`
   margin-top: 1em;
@@ -16,6 +15,17 @@ const StyledLogo = styled(ZooniverseLogotype)`
 
   @media (width < ${HeaderBreakpoint}) {
     display: none;
+  }
+`
+
+const StyledContainerBox = styled(ContainerBox)`
+  padding-top: 60px;
+  padding-left: 20px;
+  padding-bottom: 60px;
+  padding-right: 20px;
+
+  @media (width <= ${MobileBreakpoint}) {
+    padding-top: 0;
   }
 `
 
@@ -74,15 +84,14 @@ function FormLayout({ children }) {
             }}
             align='center'
           >
-            <ContainerBox
+            <StyledContainerBox
               align='center'
               background={{ dark: 'dark-3', light: 'neutral-6' }}
               width='min(100%, 90rem)'
               height={{ min: '80vh' }}
-              pad={{ horizontal: '20px', top: '60px', bottom: '60px' }}
             >
               {children}
-            </ContainerBox>
+            </StyledContainerBox>
           </Box>
         </ThemeContext.Extend>
       </main>
