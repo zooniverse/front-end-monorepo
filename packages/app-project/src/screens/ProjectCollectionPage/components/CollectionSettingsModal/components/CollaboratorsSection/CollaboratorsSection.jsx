@@ -1,12 +1,43 @@
-import { Box, FormField, Menu, RadioButtonGroup, Text, TextInput, ThemeContext } from 'grommet'
+import {
+  Box,
+  FormField,
+  Menu,
+  RadioButtonGroup,
+  Text,
+  TextInput,
+  ThemeContext,
+  Tip
+} from 'grommet'
 import { More } from 'grommet-icons'
-import { Tooltip } from '@zooniverse/react-components'
 import { arrayOf, func, oneOf, shape, string } from 'prop-types'
 import { useTranslation } from 'next-i18next/pages'
 
 import SectionLabel from '../SectionLabel'
 
-const radioTheme = { radioButton: { gap: 'xsmall' } }
+const radioTheme = {
+  radioButton: {
+    check: { color: { light: 'neutral-1' } },
+    color: { light: 'neutral-1' },
+    gap: 'xsmall'
+  }
+}
+
+function RoleTip({ children, description }) {
+  return (
+    <Tip
+      content={<Text>{description}</Text>}
+      dropProps={{
+        align: { top: 'bottom' },
+        background: 'dark-4',
+        round: '5px',
+        pad: '5px'
+      }}
+      plain
+    >
+      {children}
+    </Tip>
+  )
+}
 
 function CollaboratorsSection({ collaborators, onRemoveCollaborator, onRoleChange }) {
   const { t } = useTranslation('screens')
@@ -14,25 +45,31 @@ function CollaboratorsSection({ collaborators, onRemoveCollaborator, onRoleChang
   const roleOptions = [
     {
       label: (
-        <Tooltip label={t('Collection.roles.collaboratorDescription')}>
-          <Text size='12px'>{t('Collection.CollectionSettingsModal.fullCollaborator')}</Text>
-        </Tooltip>
+        <RoleTip
+          description={t('Collection.roles.collaboratorDescription')}
+        >
+          <Text size='12px'>{t('Collection.roles.collaborator')}</Text>
+        </RoleTip>
       ),
       value: 'collaborator'
     },
     {
       label: (
-        <Tooltip label={t('Collection.roles.contributorDescription')}>
+        <RoleTip
+          description={t('Collection.roles.contributorDescription')}
+        >
           <Text size='12px'>{t('Collection.roles.contributor')}</Text>
-        </Tooltip>
+        </RoleTip>
       ),
       value: 'contributor'
     },
     {
       label: (
-        <Tooltip label={t('Collection.roles.viewerDescription')}>
+        <RoleTip
+          description={t('Collection.roles.viewerDescription')}
+        >
           <Text size='12px'>{t('Collection.roles.viewer')}</Text>
-        </Tooltip>
+        </RoleTip>
       ),
       value: 'viewer'
     }
