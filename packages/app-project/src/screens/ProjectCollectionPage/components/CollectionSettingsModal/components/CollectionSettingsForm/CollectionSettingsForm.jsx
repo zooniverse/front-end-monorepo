@@ -53,6 +53,8 @@ function CollectionSettingsForm({
   collection,
   collectionUrl,
   collaborators,
+  error,
+  loading = false,
   onClose,
   onDelete,
   onRemoveCollaborator,
@@ -104,6 +106,7 @@ function CollectionSettingsForm({
             required
           >
             <TextInput
+              disabled={loading}
               id='collection-settings-name'
               onChange={event => setName(event.target.value)}
               required
@@ -141,6 +144,7 @@ function CollectionSettingsForm({
             margin='none'
           >
             <TextArea
+              disabled={loading}
               id='collection-settings-description'
               maxLength={DESCRIPTION_LIMIT}
               onChange={event => setDescription(event.target.value)}
@@ -167,6 +171,7 @@ function CollectionSettingsForm({
           </SectionLabel>
           <RadioButtonGroup
             aria-label={t(`Collection.CollectionSettingsModal.visibility`)}
+            disabled={loading}
             name='collection-settings-visibility'
             onChange={event => setIsPrivate(event.target.value === 'private')}
             options={visibilityOptions}
@@ -182,7 +187,7 @@ function CollectionSettingsForm({
 
         <DeleteButton
           alignSelf='start'
-          disabled={!onDelete}
+          disabled={!onDelete || loading}
           gap='10px'
           icon={<Trash aria-hidden='true' color='currentColor' size='16px' />}
           label={t(`Collection.CollectionSettingsModal.delete`)}
@@ -190,9 +195,14 @@ function CollectionSettingsForm({
           plain
           type='button'
         />
+        {error && (
+          <Text color='status-error' role='alert'>
+            {t(`Collection.CollectionSettingsModal.${error}`)}
+          </Text>
+        )}
         <ActionButtons>
           <ActionButton disabled label={t(`Collection.CollectionSettingsModal.addCollaborator`)} />
-          <DoneButton disabled={!onSubmit} label={t(`Collection.CollectionSettingsModal.done`)} primary type='submit' />
+          <DoneButton disabled={!onSubmit || loading} label={t(`Collection.CollectionSettingsModal.done`)} primary type='submit' />
         </ActionButtons>
       </Box>
     </ThemeContext.Extend>
@@ -202,17 +212,19 @@ function CollectionSettingsForm({
 CollectionSettingsForm.propTypes = {
   collection: shape({
     description: string,
-    display_name: string.isRequired,
-    private: bool.isRequired
-  }).isRequired,
+    display_name: string,
+    private: bool
+  }),
   collectionUrl: string,
   collaborators: arrayOf(shape({
-    display_name: string.isRequired,
-    id: string.isRequired,
-    login: string.isRequired,
-    role: oneOf(['collaborator', 'contributor', 'viewer']).isRequired
+    display_name: string,
+    id: string,
+    login: string,
+    role: oneOf(['collaborator', 'contributor', 'viewer'])
   })),
-  onClose: func.isRequired,
+  error: string,
+  loading: bool,
+  onClose: func,
   onDelete: func,
   onRemoveCollaborator: func,
   onRoleChange: func,

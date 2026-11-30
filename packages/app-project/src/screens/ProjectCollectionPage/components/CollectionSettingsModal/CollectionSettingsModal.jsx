@@ -1,5 +1,5 @@
 import { Modal } from '@zooniverse/react-components'
-import { bool, func } from 'prop-types'
+import { bool, func, string } from 'prop-types'
 import { useTranslation } from 'next-i18next/pages'
 
 import CollectionSettingsForm from './components/CollectionSettingsForm'
@@ -9,6 +9,8 @@ function CollectionSettingsModal({
   collection,
   collectionUrl,
   collaborators = [],
+  error,
+  loading = false,
   onClose,
   onDelete,
   onRemoveCollaborator,
@@ -33,6 +35,8 @@ function CollectionSettingsModal({
           collection={collection}
           collectionUrl={collectionUrl}
           collaborators={collaborators}
+          error={error}
+          loading={loading}
           onClose={onClose}
           onDelete={onDelete}
           onRemoveCollaborator={onRemoveCollaborator}
@@ -46,6 +50,8 @@ function CollectionSettingsModal({
 
 CollectionSettingsModal.propTypes = {
   active: bool,
+  error: string,
+  loading: bool,
   onClose: func
 }
 

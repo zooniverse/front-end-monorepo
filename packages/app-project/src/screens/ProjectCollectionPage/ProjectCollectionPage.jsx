@@ -49,10 +49,12 @@ function ProjectCollectionPage({
       />
       {collection && (
         <CollectionSettingsModal
-          active={settingsActive}
+          active={settingsActive && canEdit}
           collection={collection}
           collectionUrl={`/collections/${slug}`}
           onClose={() => setSettingsActive(false)}
+          projectSlug={projectSlug}
+          slug={slug}
         />
       )}
       <ProjectAboutPageLayout>
