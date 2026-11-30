@@ -129,7 +129,6 @@
       "description": "Description",
       "descriptionRemaining": "{{count}} characters remaining.",
       "done": "Done",
-      "fullCollaborator": "Full collaborator",
       "name": "Name",
       "nameHelp": "Name your collection based on what it contains. This name appears in the collection URL, so shorter names work best.",
       "optional": "Optional",
@@ -155,7 +154,7 @@
     "resultsCount": "Showing {{range}} of {{total}} subjects",
     "roles": {
       "collaborator": "Collaborator",
-      "collaboratorDescription": "Can add and remove subjects from the collection.",
+      "collaboratorDescription": "Full access to edit or delete the collection.",
       "contributor": "Contributor",
       "contributorDescription": "Can only add subjects to the collection.",
       "owner": "Owner",
