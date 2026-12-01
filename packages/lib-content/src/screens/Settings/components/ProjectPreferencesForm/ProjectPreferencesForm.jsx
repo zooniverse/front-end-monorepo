@@ -9,6 +9,9 @@ import FormStatusAndSubmitField from '../FormStatusAndSubmitField/FormStatusAndS
 import useUserData from '../../helpers/useUserData'
 import updateUserData from '../../helpers/updateUserData'
 
+import useProjectPreferences from '../../helpers/useProjectPreferences'
+import useProjects from '../../helpers/useProjects'
+
 const FormFieldsContainer = styled(Box)`
   gap: 1rem;
 
@@ -19,11 +22,25 @@ const FormFieldsContainer = styled(Box)`
 
 function ProjectPreferencesForm ({
   authUser,
-  heading = '',
-  fields = [],
   ...rest
 }) {
-  const { data: user, isLoading, error: loadError, isValidating, mutate } = useUserData({ login: authUser?.login })
+  const [ page, setPage ] = useState(1)
+  const pageSize = 20
+
+  const {
+    data,
+    isLoading,
+    error: loadError,
+    isValidating
+  } =  useProjectPreferences({ userId: authUser?.id, page, pageSize })
+
+  const {
+    projectPreferences = [],
+    itemCount = 0,
+    pageCount = 0,
+  } = data || {}
+  console.log('+++ projectPreferences', projectPreferences)
+
   const [ saveError, setSaveError ] = useState(null)  // If the save failed, this is the error object.
   // ⚠️ Note that saveError is NEVER cleared, because multiple save operations
   // can occur at the same time and we don't know which will finish first.
@@ -36,6 +53,11 @@ function ProjectPreferencesForm ({
   // - mutate() updates the LOCAL copy immediately.
   // - mutate() has revalidate=false to avoid unncessary syncing with Panoptes.
   async function onInputChange (e) {
+    console.log('+++ onInputChange', e)
+
+    /*
+    TODO
+
     const value = e.target.checked
     const field = e.target.dataset.field
 
@@ -62,6 +84,11 @@ function ProjectPreferencesForm ({
     , {
       revalidate: false
     })
+    */
+  }
+
+  function onPageChange (e) {
+    console.log('+++ onPageChange', e)
   }
 
   // "Is ready" means we have sufficient data to show the form input. We don't
@@ -71,7 +98,7 @@ function ProjectPreferencesForm ({
 
   // If a FETCH operation is ongoing, show the Loader. That's all.
   const isBusy = isLoading || isValidating
-  const disableInput = isBusy || !user
+  const disableInput = isBusy || !projectPreferences
 
   const loadErrorMessage = loadError?.toString() || (loadError && 'Unknown error')
   const saveErrorMessage = saveError?.errors?.[0]?.message || saveError?.toString() || (saveError && 'Unknown error')
@@ -86,31 +113,23 @@ function ProjectPreferencesForm ({
   return (
     <Form
       className='ProjectPreferencesForm'
-      {...rest}
+      // {...rest}
     >
-      <FormFieldsContainer margin={{ top: 'small' }}>
-        {heading && (
-          <BigLabel as="h2">
-            {heading}
-          </BigLabel>
-        )}
+      <FormFieldsContainer>
+        
+        <ul>
+          {projectPreferences?.map(pref => (
+            <li key={pref.id}>
+              {pref.id} - {pref.links.project}
+            </li>
+          ))}
+        </ul>
 
-        {isReady && fields.map(fieldName => (
-          <FormCheckboxField
-            key={fieldName}
-            disabled={disableInput}
-            fieldName={fieldName}
-            onInputChange={onInputChange}
-            user={user}
-          />
-        ))}
+        <p>
+          Item Count: {itemCount}, Page Count: {pageCount}
 
-        <FormStatusAndSubmitField
-          showLoader={isBusy}
-          showSubmit={false}
-          statusMessage={statusMessage}
-          statusType={statusType}
-        />
+        </p>
+
       </FormFieldsContainer>
     </Form>
   )
