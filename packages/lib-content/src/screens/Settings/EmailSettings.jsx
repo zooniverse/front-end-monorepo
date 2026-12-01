@@ -16,6 +16,7 @@ import MaxWidthContent from '@components/MaxWidthContent/MaxWidthContent'
 import SettingsHeading from './components/SettingsHeading/SettingsHeading'
 import AccountEmailForm from './components/AccountEmailForm/AccountEmailForm'
 import TalkPreferenceForm from './components/TalkPreferenceForm/TalkPreferenceForm'
+import ProjectPreferencesForm from './components/ProjectPreferencesForm/ProjectPreferencesForm'
 import ZooniverseEmailPreferenceForm from './components/ZooniverseEmailPreferenceForm/ZooniverseEmailPreferenceForm'
 
 function EmailSettings ({
@@ -89,6 +90,15 @@ function EmailSettings ({
             fields={[
               'project_email_communication',
             ]}
+          />
+
+          <ProjectPreferencesForm
+            authUser={authUser}
+            heading={t('Settings.EmailSettings.projectEmailPreference.title')}
+            fields={[
+              'project_email_communication',
+            ]}
+            style={{ 'margin-top': '-10px' }}  // Visual tweak to avoid excessive space.
           />
           
         </MaxWidthContent>
