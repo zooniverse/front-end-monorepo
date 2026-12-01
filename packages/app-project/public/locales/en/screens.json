@@ -143,6 +143,7 @@
       "rolesFor": "Role for {{name}}",
       "save": "Save changes",
       "searchUsers": "Type to search user names",
+      "removeSelectedCollaborator": "Remove @{{name}} from selection",
       "saveError": "The collection could not be saved. Please try again.",
       "title": "Collection settings",
       "url": "Your collection's URL is",
