@@ -94,10 +94,6 @@ function EmailSettings ({
 
           <ProjectPreferencesForm
             authUser={authUser}
-            heading={t('Settings.EmailSettings.projectEmailPreference.title')}
-            fields={[
-              'project_email_communication',
-            ]}
             style={{ 'margin-top': '-10px' }}  // Visual tweak to avoid excessive space.
           />
           

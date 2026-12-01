@@ -230,6 +230,20 @@ associated with another Panoptes Resource") to Panoptes?
 ⚠️ Just remember that SVG files are a special case, and require some
 sanitisation before upload!
 
+## useProjectPreferences
+
+useProjectPreferences() is a hook for _fetching_ Panoptes project preferences data belonging associated with a specific user. This data is modified to also contain partial project data (notably, the project name). Due to the possibly large number of items, this hook uses a _paging_ system.
+
+Input:
+- An Object containing: `userId`, `page` (default=1), `pageSize` (default=20)
+
+Output:
+- Standard useSWR() output.
+- `swrOutput.data` contains:
+  - `projectPreferences`: array of Project Preferences. These are not "pure" Project Preferences resources, but modified to also include some Project data.
+  - itemCount: total number of Project Preferences associated with the user ID.
+  - pageCount: total number of pages containing Project Preferences. (It's basically Math.ceil(itemCount / pageSize).)
+
 ## useUserData()
 
 useUserData() is a hook for _fetching_ Panoptes user data.
