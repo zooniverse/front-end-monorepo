@@ -3,6 +3,8 @@ import { Box, Form } from 'grommet'
 import styled from 'styled-components'
 import { shape, string } from 'prop-types'
 
+import Pagination from '../Pagination/Pagination'
+
 import BigLabel from '../BigLabel/BigLabel'
 import FormCheckboxField from '../FormCheckboxField/FormCheckboxField'
 import FormStatusAndSubmitField from '../FormStatusAndSubmitField/FormStatusAndSubmitField'
@@ -129,6 +131,13 @@ function ProjectPreferencesForm ({
           Item Count: {itemCount}, Page Count: {pageCount}
 
         </p>
+
+        <Pagination
+          itemCount={itemCount}
+          pageSize={pageSize}
+          page={page}
+          setPage={setPage}
+        />
 
       </FormFieldsContainer>
     </Form>
