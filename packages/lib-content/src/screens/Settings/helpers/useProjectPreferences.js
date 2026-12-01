@@ -35,7 +35,7 @@ async function fetchProjectPreferences ({ userId, token, page, pageSize }) {
     // Fetch Project Preferences based on the user
     const { body } = await panoptes.get('/project_preferences', query, { authorization })
     const projectPreferences = body.project_preferences
-    const { count, pageCount } = body.meta.project_preferences
+    const { count, page_count: pageCount } = body.meta.project_preferences
 
     // Fetch Projects basesd on the recently-fetched Preferences.
     const projectIds = projectPreferences.map(pref => pref.links.project)
