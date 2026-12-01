@@ -29,7 +29,13 @@ function ZooniverseEmailPreferenceForm ({
   // can occur at the same time and we don't know which will finish first.
 
   // On input change, update the LOCAL data copy.
-  // Changes aren't saved to Panoptes until updateUserData() is triggered.
+  // We're using VERY optimistic UI for handling checkbox input, i.e. when we
+  // send updates to Panoptes, we don't wait for a reply, and we only flag a
+  // status message if something goes wrong.  That that effect:
+  // - updateUserData() doesn't use `await`, so the UI isn't blocked.
+  // - updateUserData() uses a chained .catch() to handle errors.
+  // - mutate() updates the LOCAL copy immediately.
+  // - mutate() has revalidate=false to avoid unncessary syncing with Panoptes.
   async function onInputChange (e) {
     const value = e.target.checked
     const field = e.target.dataset.field
