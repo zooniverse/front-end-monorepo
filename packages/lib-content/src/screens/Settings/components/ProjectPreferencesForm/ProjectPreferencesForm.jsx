@@ -120,7 +120,7 @@ function ProjectPreferencesForm ({
         <ul>
           {projectPreferences?.map(pref => (
             <li key={pref.id}>
-              {pref.id} - {pref.links.project}
+              {pref.id} - {pref.projectName}
             </li>
           ))}
         </ul>
