@@ -1,5 +1,8 @@
 /*
-useProjectPreferences() is a hook for _fetching_ Panoptes project preferences data belonging associated with a specific user. This data is modified to also contain partial project data (notably, the project name). Due to the possibly large number of items, this hook uses a _paging_ system.
+useProjectPreferences() is a hook for _fetching_ Panoptes project preferences
+data belonging associated with a specific user. This data is modified to also
+contain partial project data (notably, the project name). Due to the possibly
+large number of items, this hook uses a _paging_ system.
 
 Input:
 - An Object containing: `userId`, `page` (default=1), `pageSize` (default=20)
@@ -7,9 +10,12 @@ Input:
 Output:
 - Standard useSWR() output.
 - `swrOutput.data` contains:
-  - `projectPreferences`: array of Project Preferences. These are not "pure" Project Preferences resources, but modified to also include some Project data.
+  - `projectPreferences`: array of Project Preferences. These are not "pure"
+    Project Preferences resources, but modified to also include some Project
+    data.
   - itemCount: total number of Project Preferences associated with the user ID.
-  - pageCount: total number of pages containing Project Preferences. (It's basically Math.ceil(itemCount / pageSize).)
+  - pageCount: total number of pages containing Project Preferences.
+    (It's basically Math.ceil(itemCount / pageSize)
  */
 
 import { panoptes } from '@zooniverse/panoptes-js'
