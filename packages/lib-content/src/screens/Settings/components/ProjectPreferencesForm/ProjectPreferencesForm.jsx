@@ -49,7 +49,6 @@ function ProjectPreferencesForm ({
   const {
     projectPreferences = [],
     itemCount = 0,
-    pageCount = 0,
   } = data || {}
 
   const [ saveError, setSaveError ] = useState(null)  // If the save failed, this is the error object.
@@ -135,6 +134,7 @@ function ProjectPreferencesForm ({
                 data-field='email_communication'
                 data-id={pref.id}
                 data-index={index}
+                disabled={disableInput}
                 label={
                   <Text size="1rem">
                     {pref.projectName}
