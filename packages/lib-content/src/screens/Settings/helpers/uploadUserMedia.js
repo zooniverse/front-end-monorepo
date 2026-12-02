@@ -1,5 +1,5 @@
 /*
-Function for _uploading_ (or replacing) Panoptes user data related to _media files._
+Function for _uploading_ (or replacing) Panoptes User data related to _media files._
 (Either the Profile Avatar or Profile Header.)
 
 Input:

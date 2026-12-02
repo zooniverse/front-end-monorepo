@@ -1,5 +1,6 @@
 /*
-updateTalkPreference() is a function for _saving_ changes to the Talk API.
+updateTalkPreference() is a function for _saving_ Talk Preference resource
+changes to the Talk API.
 
 Input:
 1. (object): an object with key-value pairs that we want to change.

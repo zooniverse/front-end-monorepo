@@ -15,7 +15,7 @@ TL;DR:
 
 ## deleteUserMedia()
 
-deleteUserMedia() is a function for _deleting_ Panoptes user data related to
+deleteUserMedia() is a function for _deleting_ Panoptes User data related to
 _media files._ (Either the Profile Avatar or Profile Header.)
 
 Input: (separate args)
@@ -130,7 +130,7 @@ const {
 
 ## updateUserData()
 
-updateUserData() is a function for _saving_ changes to Panoptes.
+updateUserData() is a function for _saving_ User resource changes to Panoptes.
 
 Input: (separate args)
 1. (object): an object with key-value pairs that we want to change.
@@ -175,7 +175,8 @@ with.
 
 ## updateTalkPreference()
 
-updateTalkPreference() is a function for _saving_ changes to the Talk API.
+updateTalkPreference() is a function for _saving_ Talk Preference resource
+changes to the Talk API.
 
 Input:
 1. (object): an object with key-value pairs that we want to change.
@@ -195,7 +196,7 @@ Notes:
 
 ## uploadUserMedia()
 
-Function for _uploading_ (or replacing) Panoptes user data related to _media files._
+Function for _uploading_ (or replacing) Panoptes User data related to _media files._
 (Either the Profile Avatar or Profile Header.)
 
 Input:
@@ -232,7 +233,10 @@ sanitisation before upload!
 
 ## useProjectPreferences
 
-useProjectPreferences() is a hook for _fetching_ Panoptes project preferences data belonging associated with a specific user. This data is modified to also contain partial project data (notably, the project name). Due to the possibly large number of items, this hook uses a _paging_ system.
+useProjectPreferences() is a hook for _fetching_ Panoptes project preferences
+data belonging associated with a specific user. This data is modified to also
+contain partial project data (notably, the project name). Due to the possibly
+large number of items, this hook uses a _paging_ system.
 
 Input:
 - An Object containing: `userId`, `page` (default=1), `pageSize` (default=20)
@@ -240,13 +244,16 @@ Input:
 Output:
 - Standard useSWR() output.
 - `swrOutput.data` contains:
-  - `projectPreferences`: array of Project Preferences. These are not "pure" Project Preferences resources, but modified to also include some Project data.
+  - `projectPreferences`: array of Project Preferences. These are not "pure"
+    Project Preferences resources, but modified to also include some Project
+    data.
   - itemCount: total number of Project Preferences associated with the user ID.
-  - pageCount: total number of pages containing Project Preferences. (It's basically Math.ceil(itemCount / pageSize).)
+  - pageCount: total number of pages containing Project Preferences.
+    (It's basically Math.ceil(itemCount / pageSize)
 
 ## useUserData()
 
-useUserData() is a hook for _fetching_ Panoptes user data.
+useUserData() is a hook for _fetching_ Panoptes User data.
 
 Input:
 - An Object containing:
@@ -306,7 +313,7 @@ Output:
 
 ## useUserMedia()
 
-useUserMedia() is a hook for fetching Panoptes user data related to
+useUserMedia() is a hook for fetching Panoptes User data related to
 _media files._ Specifically, you can get either the user's Profile Avatar or
 Profile Header.
 
