@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## [1.17.0] 2026-12-2
 
 ## Changed
 - `ZooFooter` and `ZooHeader` links to app-root pages now preserve `locale`.
 - Refactor `ZooFooter`'s handling of URL lists to internal variables instead of dynamic props.
+- Build with Node 26.
 
 ## Added
 - `useRovingTabIndex` hook, so other tabbed components can share the keyboard model used by `Tabs` (#7539).
