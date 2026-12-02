@@ -94,7 +94,6 @@ function EmailSettings ({
 
           <ProjectPreferencesForm
             authUser={authUser}
-            style={{ 'margin-top': '-10px' }}  // Visual tweak to avoid excessive space.
           />
           
         </MaxWidthContent>

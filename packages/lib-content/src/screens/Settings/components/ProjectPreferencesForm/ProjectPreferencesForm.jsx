@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Box, CheckBox, Form, Text } from 'grommet'
 import styled from 'styled-components'
 import { shape, string } from 'prop-types'
+import { useTranslation } from 'react-i18next'
 
+import BigLabel from '../BigLabel/BigLabel'
+import FormStatusAndSubmitField from '../FormStatusAndSubmitField/FormStatusAndSubmitField'
 import Pagination from '../Pagination/Pagination'
 
 import useProjectPreferences from '../../helpers/useProjectPreferences'
@@ -16,10 +19,22 @@ const FormFieldsContainer = styled(Box)`
   }
 `
 
+const StyledList = styled(Box)`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    margin: 0;
+    padding: 0.25rem 0;
+  }
+`
+
 function ProjectPreferencesForm ({
   authUser,
   ...rest
 }) {
+  const { t } = useTranslation()
   const [ page, setPage ] = useState(1)
   const pageSize = 20
 
@@ -102,33 +117,34 @@ function ProjectPreferencesForm ({
   return (
     <Form
       className='ProjectPreferencesForm'
-      // {...rest}
+      {...rest}
     >
+      <BigLabel as="h2">
+        {t(`Settings.EmailSettings.projectPreferences.title`)}
+      </BigLabel>
+
       <FormFieldsContainer>
-        
-        <ul>
+        <StyledList as='ul'>
           {isReady && projectPreferences?.map((pref, index) => (
-            <li key={pref.id}>
+            <Box
+              as='li'
+              key={pref.id}
+            >
               <CheckBox
                 checked={!!pref.email_communication}
                 data-field='email_communication'
                 data-id={pref.id}
                 data-index={index}
                 label={
-                  <Text>
+                  <Text size="1rem">
                     {pref.projectName}
                   </Text>
                 }
                 onChange={onInputChange}
               />
-            </li>
+            </Box>
           ))}
-        </ul>
-
-        <p>
-          Item Count: {itemCount}, Page Count: {pageCount}
-
-        </p>
+        </StyledList>
 
         <Pagination
           itemCount={itemCount}
@@ -138,6 +154,13 @@ function ProjectPreferencesForm ({
         />
 
       </FormFieldsContainer>
+
+      <FormStatusAndSubmitField
+        showLoader={isBusy}
+        showSubmit={false}
+        statusMessage={statusMessage}
+        statusType={statusType}
+      />
     </Form>
   )
 }
