@@ -71,7 +71,6 @@ async function fetchProjectPreferences ({ userId, token, page, pageSize }) {
 }
 
 async function fetchProjects (projectIds = []) {
-  console.log('+++ projectIds', projectIds)
   const query = { id: projectIds.join(',')}
   const { body } = await panoptes.get('/projects', query)
   return body.projects

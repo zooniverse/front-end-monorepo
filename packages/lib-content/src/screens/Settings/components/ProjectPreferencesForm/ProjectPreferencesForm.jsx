@@ -1,18 +1,12 @@
 import { useState } from 'react'
-import { Box, Form } from 'grommet'
+import { Box, CheckBox, Form, Text } from 'grommet'
 import styled from 'styled-components'
 import { shape, string } from 'prop-types'
 
 import Pagination from '../Pagination/Pagination'
 
-import BigLabel from '../BigLabel/BigLabel'
-import FormCheckboxField from '../FormCheckboxField/FormCheckboxField'
-import FormStatusAndSubmitField from '../FormStatusAndSubmitField/FormStatusAndSubmitField'
-import useUserData from '../../helpers/useUserData'
-import updateUserData from '../../helpers/updateUserData'
-
 import useProjectPreferences from '../../helpers/useProjectPreferences'
-import useProjects from '../../helpers/useProjects'
+import updateProjectPreference from '../../helpers/updateProjectPreference'
 
 const FormFieldsContainer = styled(Box)`
   gap: 1rem;
@@ -33,7 +27,8 @@ function ProjectPreferencesForm ({
     data,
     isLoading,
     error: loadError,
-    isValidating
+    isValidating,
+    mutate,
   } =  useProjectPreferences({ userId: authUser?.id, page, pageSize })
 
   const {
@@ -41,7 +36,6 @@ function ProjectPreferencesForm ({
     itemCount = 0,
     pageCount = 0,
   } = data || {}
-  console.log('+++ projectPreferences', projectPreferences)
 
   const [ saveError, setSaveError ] = useState(null)  // If the save failed, this is the error object.
   // ⚠️ Note that saveError is NEVER cleared, because multiple save operations
@@ -50,30 +44,28 @@ function ProjectPreferencesForm ({
   // We're using VERY optimistic UI for handling checkbox input, i.e. when we
   // send updates to Panoptes, we don't wait for a reply, and we only flag a
   // status message if something goes wrong.  That that effect:
-  // - updateUserData() doesn't use `await`, so the UI isn't blocked.
-  // - updateUserData() uses a chained .catch() to handle errors.
+  // - updateProjectPreference() doesn't use `await`, so the UI isn't blocked.
+  // - updateProjectPreferenceData() uses a chained .catch() to handle errors.
   // - mutate() updates the LOCAL copy immediately.
   // - mutate() has revalidate=false to avoid unncessary syncing with Panoptes.
   async function onInputChange (e) {
-    console.log('+++ onInputChange', e)
-
-    /*
-    TODO
-
-    const value = e.target.checked
+    const value = !!e.target.checked
     const field = e.target.dataset.field
+    const projectPreferenceId = e.target.dataset.id
+    const projectPreferenceIndex = e.target.dataset.index // This is just a convenience variable.
 
     await mutate(
       async (prevData) => {
         const nextData = structuredClone(prevData)
-
-        // For some reason, nextData?.[field] isn't enabled at time of writing?? 🤨
-        nextData && (nextData[field] = value)
+        
+        // ⚠️ For some reason ?. doesn't work here as of time of writing, so
+        // this has no safety checks.
+        nextData.projectPreferences[projectPreferenceIndex].email_communication = value
 
         // Don't await.
-        updateUserData({
+        updateProjectPreference({
           [field]: !!value
-        }, authUser.id)
+        }, projectPreferenceId)
         .catch(err => {
           console.error(err)
           setSaveError(err?.response?.body || err)
@@ -86,11 +78,6 @@ function ProjectPreferencesForm ({
     , {
       revalidate: false
     })
-    */
-  }
-
-  function onPageChange (e) {
-    console.log('+++ onPageChange', e)
   }
 
   // "Is ready" means we have sufficient data to show the form input. We don't
@@ -120,9 +107,20 @@ function ProjectPreferencesForm ({
       <FormFieldsContainer>
         
         <ul>
-          {projectPreferences?.map(pref => (
+          {isReady && projectPreferences?.map((pref, index) => (
             <li key={pref.id}>
-              {pref.id} - {pref.projectName}
+              <CheckBox
+                checked={!!pref.email_communication}
+                data-field='email_communication'
+                data-id={pref.id}
+                data-index={index}
+                label={
+                  <Text>
+                    {pref.projectName}
+                  </Text>
+                }
+                onChange={onInputChange}
+              />
             </li>
           ))}
         </ul>
