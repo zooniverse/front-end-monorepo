@@ -83,6 +83,6 @@
     "workerDirectory": "./storybook-public"
   },
   "engines": {
-    "node": ">=20.5"
+    "node": ">=26"
   }
 }

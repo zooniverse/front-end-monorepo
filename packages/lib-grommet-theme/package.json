@@ -26,7 +26,7 @@
     "grommet": ">=2"
   },
   "engines": {
-    "node": ">=20.5"
+    "node": ">=26"
   },
   "publishConfig": {
     "access": "public"

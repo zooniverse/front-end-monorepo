@@ -101,7 +101,7 @@
     "webpack": "~5.104.1"
   },
   "engines": {
-    "node": ">=20.5"
+    "node": ">=26"
   },
   "publishConfig": {
     "access": "public"

@@ -127,6 +127,6 @@
     "webpack-dev-server": "~5.2.6"
   },
   "engines": {
-    "node": ">=20.5"
+    "node": ">=26"
   }
 }
