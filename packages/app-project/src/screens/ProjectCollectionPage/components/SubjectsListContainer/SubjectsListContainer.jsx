@@ -191,7 +191,7 @@ function SubjectsListContainer({
   return (
     <>
       <CollectionsModal
-        collectionsModalActive={collectionsModalActive}
+        collectionsModalActive={!!userId && collectionsModalActive}
         projectId={projectId}
         setCollectionsModalActive={setCollectionsModalActive}
         subjectIds={[...selectedIds]}
@@ -205,17 +205,18 @@ function SubjectsListContainer({
           gap='small'
           justify='between'
         >
-          <SelectionToolbar
-            allSelected={allSelected}
-            canAdd={!!userId}
-            canEdit={canEdit}
-            isSelecting={isSelecting}
-            onAdd={handleAdd}
-            onDelete={handleDelete}
-            onSelectAll={handleSelectAll}
-            onToggleSelecting={handleToggleSelecting}
-            selectedCount={selectedIds.size}
-          />
+          {userId ? (
+            <SelectionToolbar
+              allSelected={allSelected}
+              canEdit={canEdit}
+              isSelecting={isSelecting}
+              onAdd={handleAdd}
+              onDelete={handleDelete}
+              onSelectAll={handleSelectAll}
+              onToggleSelecting={handleToggleSelecting}
+              selectedCount={selectedIds.size}
+            />
+          ) : null}
           <ResultCount
             count={count}
             i18nKey='Collection.resultsCount'
@@ -245,7 +246,7 @@ function SubjectsListContainer({
           onSetCover={handleSetCover}
           projectId={projectId}
           projectSlug={projectSlug}
-          selectable={isSelecting}
+          selectable={!!userId && isSelecting}
           selectedIds={selectedIds}
           subjects={subjects}
           userId={userId}

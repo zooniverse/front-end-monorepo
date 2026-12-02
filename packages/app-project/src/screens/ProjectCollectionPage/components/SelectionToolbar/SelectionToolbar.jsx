@@ -28,7 +28,6 @@ function ToolLabel({ children, icon, pressed = false }) {
 
 function SelectionToolbar({
   allSelected = false,
-  canAdd = false,
   canEdit = false,
   isSelecting = false,
   onAdd = DEFAULT_HANDLER,
@@ -55,7 +54,7 @@ function SelectionToolbar({
           toggle
         />
       ) : null}
-      {isSelecting && canAdd ? (
+      {isSelecting ? (
         <Button
           disabled={!hasSelection}
           onClick={onAdd}
@@ -97,7 +96,6 @@ function SelectionToolbar({
 
 SelectionToolbar.propTypes = {
   allSelected: bool,
-  canAdd: bool,
   canEdit: bool,
   isSelecting: bool,
   onAdd: func,
