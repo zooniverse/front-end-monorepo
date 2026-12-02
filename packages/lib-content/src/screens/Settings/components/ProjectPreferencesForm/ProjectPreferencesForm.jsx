@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import BigLabel from '../BigLabel/BigLabel'
 import FormStatusAndSubmitField from '../FormStatusAndSubmitField/FormStatusAndSubmitField'
+import LoadingPlaceholder from '../LoadingPlaceholder/LoadingPlaceholder'
 import Pagination from '../Pagination/Pagination'
 
 import useProjectPreferences from '../../helpers/useProjectPreferences'
@@ -17,6 +18,11 @@ const FormFieldsContainer = styled(Box)`
   input:user-invalid {
     border-color: ${props => props.theme.global.colors['neutral-4']};
   }
+`
+
+// StyledContainer is required for the LoadingPlaceholder to function properly.
+const StyledContainer = styled(Box)`
+  position: relative;
 `
 
 const StyledList = styled(Box)`
@@ -123,28 +129,31 @@ function ProjectPreferencesForm ({
       </BigLabel>
 
       <FormFieldsContainer>
-        <StyledList as='ul'>
-          {isReady && projectPreferences?.map((pref, index) => (
-            <Box
-              as='li'
-              key={pref.id}
-            >
-              <CheckBox
-                checked={!!pref.email_communication}
-                data-field='email_communication'
-                data-id={pref.id}
-                data-index={index}
-                disabled={disableInput}
-                label={
-                  <Text size="1rem">
-                    {pref.projectName}
-                  </Text>
-                }
-                onChange={onInputChange}
-              />
-            </Box>
-          ))}
-        </StyledList>
+        <StyledContainer>
+          {isBusy && <LoadingPlaceholder />}
+          <StyledList as='ul'>
+            {projectPreferences?.map((pref, index) => (
+              <Box
+                as='li'
+                key={pref.id}
+              >
+                <CheckBox
+                  checked={!!pref.email_communication}
+                  data-field='email_communication'
+                  data-id={pref.id}
+                  data-index={index}
+                  disabled={disableInput}
+                  label={
+                    <Text size="1rem">
+                      {pref.projectName}
+                    </Text>
+                  }
+                  onChange={onInputChange}
+                />
+              </Box>
+            ))}
+          </StyledList>
+        </StyledContainer>
 
         <Pagination
           itemCount={itemCount}
