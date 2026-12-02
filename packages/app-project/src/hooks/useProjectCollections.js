@@ -46,7 +46,10 @@ export default function useProjectCollections({
     project_ids: [projectId],
     sort
   }
-  if (login) query.owner = login
+  
+  if (login) {
+    query.current_user_roles = 'owner,collaborator,contributor,viewer'
+  }
   
   let key = null
   if (projectId && (!login || token)) {
