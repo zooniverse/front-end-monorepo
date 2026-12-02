@@ -27,6 +27,12 @@ const SWROptions = {
    // Don't revalidate when window (re-)gains focus, because it will reset any
    // unsaved changes whenever the user checks a different tab/window.
   revalidateOnFocus: false,
+
+  // Paging design: when fetching new data, keep the previous data so the UI
+  // doesn't jump/jitter between full and empty states when switching pages.
+  // The UI is then designed (e.g. with LoadingPlaceholder) to indicate that
+  // data is being fetched.
+  keepPreviousData: true,
 }
 
 async function fetchProjectPreferences ({ userId, token, page, pageSize }) {
