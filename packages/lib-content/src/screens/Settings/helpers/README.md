@@ -173,6 +173,27 @@ For future work, consider using [`useSWRMutation()`](https://swr.vercel.app/docs
 if we really, really want to sync our local data to whatever Panoptes responds
 with.
 
+## updateProjectPreference()
+
+updateProjectPreference() is a function for _saving_ Project Preference
+resource changes to Panoptes.
+
+Input:
+1. (object): an object with key-value pairs that we want to change.
+2. (string): Project Preference resource's ID.
+
+Output:
+- Updated Project Preference resource, on success.
+
+Potentially throws:
+- API errors from Panoptes.
+
+Notes:
+- Performs a GET to Panoptes (to get some validation data for the header),
+  then a PUT with the new data.
+- Protip: this should be used with an optimistic UI pattern, since we're
+  changing only one variable at a time via checkboxes or radio buttons.
+
 ## updateTalkPreference()
 
 updateTalkPreference() is a function for _saving_ Talk Preference resource
