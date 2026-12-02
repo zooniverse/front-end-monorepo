@@ -6,21 +6,21 @@ export default {
 }
 
 export const Default = {
-  args: { canAdd: true, canEdit: true }
+  args: { canEdit: true }
 }
 
 export const Selecting = {
-  args: { canAdd: true, canEdit: true, isSelecting: true }
+  args: { canEdit: true, isSelecting: true }
 }
 
 export const SelectingWithSelection = {
-  args: { canAdd: true, canEdit: true, isSelecting: true, selectedCount: 3 }
+  args: { canEdit: true, isSelecting: true, selectedCount: 3 }
 }
 
 export const SelectingAllSelected = {
-  args: { allSelected: true, canAdd: true, canEdit: true, isSelecting: true, selectedCount: 20 }
+  args: { allSelected: true, canEdit: true, isSelecting: true, selectedCount: 20 }
 }
 
 export const SelectingAsViewer = {
-  args: { canAdd: true, isSelecting: true, selectedCount: 1 }
+  args: { isSelecting: true, selectedCount: 1 }
 }
