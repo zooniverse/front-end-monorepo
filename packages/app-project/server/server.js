@@ -46,7 +46,8 @@ app.prepare().then(() => {
     const https = require('https')
 
     const attrs = [{ name: 'commonName', value: hostname }];
-    const { cert, private: key } = selfsigned.generate(attrs, { days: 365 })
+    const { cert, private: key } = selfsigned.generate(attrs, { days: 365, keySize: 2048, algorithm: 'sha256' })
+
     return https.createServer({ cert, key }, server)
       .listen(port, err => {
         if (err) throw err

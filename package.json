@@ -23,7 +23,7 @@
     "test:ci": "pnpm -r --parallel test:ci"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=26"
   },
   "resolutions": {
     "superagent": "^10.2.0"

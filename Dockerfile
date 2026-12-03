@@ -2,12 +2,12 @@
 # https://pnpm.io/docker#example-2-build-multiple-docker-images-in-a-monorepo
 
 # alpine is a minimal build of Node. Here it's used to build the FEM libraries and then the Next.js apps.
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 
 # Setup pnpm
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN npm install --global corepack@0.36.0 && corepack enable
 
 FROM base AS builder
 

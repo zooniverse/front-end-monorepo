@@ -24,7 +24,7 @@ This monorepo is managed with pnpm Workspaces. Workspaces allow us to maintain p
 ## Requirements
 
 - [Browser support](docs/arch/adr-4.md)
-- Node 22
+- Node 26
 - Git
 - pnpm
 

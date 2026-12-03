@@ -18,6 +18,10 @@ global.dom = jsdom
 global.window = window
 global.self = global.window
 global.document = window.document
+Object.defineProperty(global, 'localStorage', {
+  configurable: true,
+  value: window.localStorage
+})
 global.navigator = {
   userAgent: 'node.js'
 }

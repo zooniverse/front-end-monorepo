@@ -8,7 +8,7 @@
     "url": "git@github.com:zooniverse/front-end-monorepo.git"
   },
   "bugs": "https://github.com/zooniverse/front-end-monorepo/issues",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "type": "commonjs",
   "main": "src/async-states.js",
   "scripts": {
@@ -22,7 +22,7 @@
     "vitest": "~4.1.11"
   },
   "engines": {
-    "node": ">=20.5"
+    "node": ">=26"
   },
   "publishConfig": {
     "access": "public"
