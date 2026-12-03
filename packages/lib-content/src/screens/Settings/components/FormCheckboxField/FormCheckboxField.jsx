@@ -37,8 +37,8 @@ function FormCheckboxField ({
   const inputId = useId()
   const inputRef = useRef()
 
-  const labelText = t(`Settings.forms.fields.${fieldName}.label`) || ''
-  const helpText = t(`Settings.forms.fields.${fieldName}.help`) || ''
+  const labelText = t(`Settings.forms.fields.${fieldName}.label`)
+  const helpText = t(`Settings.forms.fields.${fieldName}.help`, { defaultValue: '' })  // If help text isn't defined, don't render it.
 
   return (
     <InputFieldContainer>
