@@ -20,9 +20,7 @@ const StyledLogo = styled(ZooniverseLogotype)`
 
 const StyledContainerBox = styled(ContainerBox)`
   padding-top: 60px;
-  padding-left: 20px;
   padding-bottom: 60px;
-  padding-right: 20px;
 
   @media (width <= ${MobileBreakpoint}) {
     padding-top: 0;
