@@ -34,8 +34,6 @@ function FormCheckboxField ({
   user,
 }) {
   const { t } = useTranslation()
-  const inputId = useId()
-  const inputRef = useRef()
 
   const labelText = t(`Settings.forms.fields.${fieldName}.label`)
   const helpText = t(`Settings.forms.fields.${fieldName}.help`, { defaultValue: '' })  // If help text isn't defined, don't render it.
@@ -47,7 +45,6 @@ function FormCheckboxField ({
           checked={!!user?.[fieldName]}
           data-field={fieldName}
           disabled={disabled}
-          id={inputId}
           label={
             <Text
               color={{ light: 'dark-4', dark: 'neutral-6' }}
@@ -57,7 +54,6 @@ function FormCheckboxField ({
             </Text>
           }
           onChange={onInputChange}
-          ref={inputRef}
         />
       </Box>
       {helpText && (
