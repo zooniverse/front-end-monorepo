@@ -11,7 +11,7 @@ import useUserData from '../../helpers/useUserData'
 import updateUserData from '../../helpers/updateUserData'
 
 const FormFieldsContainer = styled(Box)`
-  gap: 1rem;
+  gap: 20px;
 
   input:user-invalid {
     border-color: ${props => props.theme.global.colors['neutral-4']};

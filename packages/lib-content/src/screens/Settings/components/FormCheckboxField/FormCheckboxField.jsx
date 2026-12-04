@@ -42,24 +42,23 @@ function FormCheckboxField ({
 
   return (
     <InputFieldContainer>
-      <Box direction='row' gap='0.5rem' align='start'>
+      <Box>
         <StyledCheckBox
           checked={!!user?.[fieldName]}
           data-field={fieldName}
           disabled={disabled}
           id={inputId}
+          label={
+            <Text
+              color={{ light: 'dark-4', dark: 'neutral-6' }}
+              size='1rem'
+            >
+              {labelText}
+            </Text>
+          }
           onChange={onInputChange}
           ref={inputRef}
         />
-
-        <Text
-          as='label'
-          color={{ light: 'dark-4', dark: 'neutral-6' }}
-          htmlFor={inputId}
-          size='1rem'
-        >
-          {labelText}
-        </Text>
       </Box>
       {helpText && (
         <StyledHelpBox
