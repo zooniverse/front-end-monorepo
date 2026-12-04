@@ -3,7 +3,9 @@ function addQueryParams(url) {
   if (!isBrowser) return url
 
   const { hostname } = new URL(url, window.location.href)
-  const isZooniverse = hostname === window.location.hostname || hostname.endsWith('zooniverse.org')
+  const isZooniverse = hostname === window.location.hostname
+    || hostname === 'zooniverse.org'
+    || hostname.endsWith('.zooniverse.org')
   if (!isZooniverse) return url
 
   const query = new URLSearchParams(window.location.search)
