@@ -388,7 +388,7 @@ function UserMediaForm ({
       onSubmit={onSubmit}
       {...rest}
     >
-      <FormFieldsContainer margin={{ top: 'small' }}>
+      <FormFieldsContainer>
         <BigLabel
           as='label'
           htmlFor={fileInputId}

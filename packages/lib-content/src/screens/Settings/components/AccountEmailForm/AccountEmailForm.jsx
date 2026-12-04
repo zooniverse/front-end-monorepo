@@ -20,6 +20,7 @@ const FormFieldsContainer = styled(Box)`
 
 function AccountEmailForm ({
   authUser,
+  ...rest
 }) {
   const { t } = useTranslation()
   const { data: user, isLoading, error: loadError, isValidating, mutate } = useUserData({ login: authUser?.login })
@@ -130,8 +131,9 @@ function AccountEmailForm ({
     <Form
       className='AccountEmailForm'
       onSubmit={onSubmit}
+      {...rest}
     >
-      <FormFieldsContainer margin={{ top: 'small' }}>
+      <FormFieldsContainer>
         <FormInputField
           autocomplete='email'
           disabled={disableInput}

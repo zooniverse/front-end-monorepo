@@ -89,13 +89,13 @@ function ZooniverseEmailPreferenceForm ({
       className='ZooniverseEmailPreferenceForm'
       {...rest}
     >
-      <FormFieldsContainer margin={{ top: 'small' }}>
-        {heading && (
-          <BigLabel as="h2">
-            {heading}
-          </BigLabel>
-        )}
+      {heading && (
+        <BigLabel as="h2">
+          {heading}
+        </BigLabel>
+      )}
 
+      <FormFieldsContainer>
         {isReady && fields.map(fieldName => (
           <FormCheckboxField
             key={fieldName}

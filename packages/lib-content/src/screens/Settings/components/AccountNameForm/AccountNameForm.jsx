@@ -10,7 +10,7 @@ import useUserData from '../../helpers/useUserData'
 import updateUserData from '../../helpers/updateUserData'
 
 const FormFieldsContainer = styled(Box)`
-  gap: 1rem;
+  gap: 20px;
 
   input:user-invalid {
     border-color: ${props => props.theme.global.colors['neutral-4']};
@@ -19,6 +19,7 @@ const FormFieldsContainer = styled(Box)`
 
 function AccountNameForm ({
   authUser,
+  ...rest
 }) {
   const { t } = useTranslation()
   const { data: user, isLoading, error: loadError, isValidating, mutate } = useUserData({ login: authUser.login })
@@ -134,8 +135,9 @@ function AccountNameForm ({
     <Form
       className='AccountNameForm'
       onSubmit={onSubmit}
+      {...rest}
     >
-      <FormFieldsContainer margin={{ top: 'small' }}>
+      <FormFieldsContainer>
         <FormInputField
           disabled={disableInput}
           fieldName='display_name'
