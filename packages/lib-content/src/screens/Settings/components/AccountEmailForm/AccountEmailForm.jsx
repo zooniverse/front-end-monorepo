@@ -11,7 +11,7 @@ import useUserData from '../../helpers/useUserData'
 import updateUserData from '../../helpers/updateUserData'
 
 const FormFieldsContainer = styled(Box)`
-  gap: 1em;
+  gap: 20px;
 
   input:user-invalid {
     border-color: ${props => props.theme.global.colors['neutral-4']};
@@ -20,9 +20,10 @@ const FormFieldsContainer = styled(Box)`
 
 function AccountEmailForm ({
   authUser,
+  ...rest
 }) {
   const { t } = useTranslation()
-  const { data: user, isLoading, error: loadError, isValidating, mutate } = useUserData({ login: authUser.login })
+  const { data: user, isLoading, error: loadError, isValidating, mutate } = useUserData({ login: authUser?.login })
   const [ isSaving, setIsSaving ] = useState(false)  // Are we in the process of saving?
   const [ saveSuccess, setSaveSuccess ] = useState(false)  // Was the save successful?
   const [ saveMessage, setSaveMessage ] = useState('')  // Additional (non-error) information message on the save process.
@@ -130,8 +131,9 @@ function AccountEmailForm ({
     <Form
       className='AccountEmailForm'
       onSubmit={onSubmit}
+      {...rest}
     >
-      <FormFieldsContainer margin={{ vertical: 'small' }}>
+      <FormFieldsContainer>
         <FormInputField
           autocomplete='email'
           disabled={disableInput}
@@ -154,7 +156,7 @@ function AccountEmailForm ({
           submitLabel={t('Settings.forms.change')}
           statusMessage={statusMessage}
           statusType={statusType}
-          margin={{ vertical: 'small' }}
+          margin={{ top: 'small' }}
         />
       </FormFieldsContainer>
     </Form>

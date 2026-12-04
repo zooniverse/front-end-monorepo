@@ -153,7 +153,10 @@ function TalkPreferenceForm ({
     : ''
 
   return (
-    <Form className="TalkPreferenceForm" {...rest}>
+    <Form
+      className="TalkPreferenceForm"
+      {...rest}
+    >
 
       <BigLabel as="h2">
         {t(`Settings.EmailSettings.talkPreferences.title`)}

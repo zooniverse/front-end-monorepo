@@ -72,8 +72,7 @@ function ProfileSettings ({
             optionalRatio={1}
             width='128px'
             height='128px'
-
-            margin={{ bottom: 'small' }}
+            style={{ marginBottom: '30px' }}
           />
 
           <UserMediaForm
@@ -89,7 +88,7 @@ function ProfileSettings ({
             optionalRatio={false}
             width='100%'
             height='150px'
-            margin={{ bottom: 'small' }}
+            style={{ marginBottom: '30px' }}
           />
           
         </MaxWidthContent>
