@@ -1,7 +1,7 @@
 import { ResponsiveContext } from 'grommet'
 import { observer } from 'mobx-react'
 import { arrayOf, bool, func, oneOfType, shape, string } from 'prop-types'
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components'
 
 import {
@@ -54,6 +54,7 @@ export function Choices({
   task
 }) {
   const [focusIndex, setFocusIndex] = useState(filteredChoiceIds.indexOf(previousChoiceId))
+  const gridRef = useRef(null)
 
   useEffect(function resetFocusIndex() {
     setFocusIndex(filteredChoiceIds.indexOf(previousChoiceId))
@@ -146,6 +147,7 @@ export function Choices({
 
   return (
     <StyledGrid
+      ref={gridRef}
       role='menu'
       $columnsCount={columnsCount}
       $rowsCount={rowsCount}
@@ -155,7 +157,9 @@ export function Choices({
         const choice = task.choices?.get(choiceId) || {}
         const selected = selectedChoiceIds.indexOf(choiceId) > -1
         const src = task.images?.get(choice.images?.[0]) || ''
-        const hasFocus = !filterOpen && index === focusIndex
+        // While the filter panel is open, only move focus when the grid already has it.
+        const gridHasFocus = gridRef.current?.contains(document.activeElement) ?? false
+        const hasFocus = (!filterOpen || gridHasFocus) && index === focusIndex
         let tabIndex = -1
         if (focusIndex === -1 && index === 0) {
           tabIndex = 0
