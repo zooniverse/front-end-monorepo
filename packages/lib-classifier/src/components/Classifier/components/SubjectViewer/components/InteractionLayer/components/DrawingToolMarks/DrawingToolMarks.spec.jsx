@@ -1,5 +1,87 @@
 // Old enzyme tests are here for reference, but enzyme is no longer used in this library (Aug’ 25)
 
+import { fireEvent, render } from '@testing-library/react'
+import sinon from 'sinon'
+import { Grommet } from 'grommet'
+import zooTheme from '@zooniverse/grommet-theme'
+import { PolygonTool } from '@plugins/drawingTools/models/tools'
+import SVGContext from '@plugins/drawingTools/shared/SVGContext'
+import DrawingToolMarks from './DrawingToolMarks'
+
+describe('Components > DrawingToolMarks > unfinished polygon', function () {
+  it('should keep drawing when a side of the polygon is clicked', function () {
+    const polygonTool = PolygonTool.create({ type: 'polygon', help: '', label: 'Polygon' })
+    const mark = polygonTool.createMark({ id: 'polygon1' })
+    mark.initialPosition({ x: 10, y: 10 })
+    mark.appendPath({ x: 100, y: 10 })
+    const onFinish = sinon.stub()
+    const onDelete = sinon.stub()
+    const canvas = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const originalSetPointerCapture = Element.prototype.setPointerCapture
+    Element.prototype.setPointerCapture = () => {}
+    try {
+      const { container } = render(
+        <Grommet theme={zooTheme}>
+          <SVGContext.Provider value={{ canvas }}>
+            <svg>
+              <DrawingToolMarks
+                activeMark={mark}
+                marks={[mark]}
+                onDelete={onDelete}
+                onFinish={onFinish}
+              />
+            </svg>
+          </SVGContext.Provider>
+        </Grommet>
+      )
+      const side = container.querySelector('g.drawingMark polyline')
+      fireEvent.pointerDown(side, { pointerId: 1 })
+      fireEvent.pointerUp(side, { pointerId: 1 })
+      expect(onFinish.callCount).to.equal(0)
+      expect(onDelete.callCount).to.equal(0)
+    } finally {
+      Element.prototype.setPointerCapture = originalSetPointerCapture
+    }
+  })
+
+  it('should close the polygon when the first drag handle is clicked', function () {
+    const polygonTool = PolygonTool.create({ type: 'polygon', help: '', label: 'Polygon' })
+    const mark = polygonTool.createMark({ id: 'polygon1' })
+    mark.initialPosition({ x: 10, y: 10 })
+    mark.appendPath({ x: 100, y: 10 })
+    mark.appendPath({ x: 100, y: 100 })
+    const onFinish = sinon.stub()
+    const onDelete = sinon.stub()
+    const canvas = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const originalSetPointerCapture = Element.prototype.setPointerCapture
+    Element.prototype.setPointerCapture = () => {}
+    try {
+      const { container } = render(
+        <Grommet theme={zooTheme}>
+          <SVGContext.Provider value={{ canvas }}>
+            <svg>
+              <DrawingToolMarks
+                activeMark={mark}
+                marks={[mark]}
+                onDelete={onDelete}
+                onFinish={onFinish}
+              />
+            </svg>
+          </SVGContext.Provider>
+        </Grommet>
+      )
+      const firstHandle = container.querySelector('g.drawingMark circle')
+      fireEvent.pointerDown(firstHandle, { pointerId: 1 })
+      fireEvent.pointerUp(firstHandle, { pointerId: 1 })
+      expect(mark.finished).to.equal(true)
+      expect(onFinish.callCount).to.equal(1)
+      expect(onDelete.callCount).to.equal(0)
+    } finally {
+      Element.prototype.setPointerCapture = originalSetPointerCapture
+    }
+  })
+})
+
 describe.skip('Components > DrawingToolMarks', function () {})
 
 // import sinon from 'sinon'
