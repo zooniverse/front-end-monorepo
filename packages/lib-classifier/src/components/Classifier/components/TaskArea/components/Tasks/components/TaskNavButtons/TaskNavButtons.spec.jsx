@@ -13,7 +13,7 @@ describe('TaskNavButtons', function () {
     const DefaultStory = composeStory(Default, Meta)
     render(<DefaultStory />)
     expect(
-      screen.getByRole('link', {
+      screen.getByRole('button', {
         name: 'Done & Talk in a new tab'
       })
     ).to.exist

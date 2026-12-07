@@ -25,7 +25,7 @@ describe('Components > DoneAndTalkButtonConnector', function () {
         </Grommet>
       )
       const user = userEvent.setup()
-      const button = screen.getByRole('link', {
+      const button = screen.getByRole('button', {
         name: 'Done & Talk in a new tab'
       })
       await user.click(button)
