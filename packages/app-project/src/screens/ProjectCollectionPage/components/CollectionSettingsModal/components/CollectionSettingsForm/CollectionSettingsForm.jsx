@@ -15,6 +15,10 @@ const formTheme = {
     border: { color: 'light-5', side: 'all' },
     label: { margin: { horizontal: 'none' } },
     round: '4px'
+  },
+  radioButton: {
+    check: { color: { light: 'neutral-1' } },
+    color: { light: 'neutral-1' }
   }
 }
 
@@ -202,7 +206,7 @@ function CollectionSettingsForm({
         )}
         <ActionButtons>
           <ActionButton disabled label={t(`Collection.CollectionSettingsModal.addCollaborator`)} />
-          <DoneButton disabled={!onSubmit || loading} label={t(`Collection.CollectionSettingsModal.done`)} primary type='submit' />
+          <DoneButton disabled={!onSubmit || loading} label={t(`Collection.CollectionSettingsModal.save`)} primary type='submit' />
         </ActionButtons>
       </Box>
     </ThemeContext.Extend>
