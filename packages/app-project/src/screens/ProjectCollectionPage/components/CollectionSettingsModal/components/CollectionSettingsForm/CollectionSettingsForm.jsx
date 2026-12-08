@@ -53,6 +53,11 @@ const DoneButton = styled(ActionButton)`
   color: ${props => props.theme.global.colors[props.theme.dark ? 'black' : 'white']};
 `
 
+const UrlPreview = styled.code`
+  font-family: monospace;
+  overflow-wrap: anywhere;
+`
+
 function CollectionSettingsForm({
   collection,
   collectionUrl,
@@ -69,6 +74,28 @@ function CollectionSettingsForm({
   const [name, setName] = useState(collection.display_name)
   const [description, setDescription] = useState(collection.description || '')
   const [isPrivate, setIsPrivate] = useState(collection.private)
+  const nameSlug = name
+    // Separate accents from letters so they can be removed below.
+    .normalize('NFD')
+    // Remove the separated accent marks.
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    // Match panoptes gem stringex's common ampersand conversion.
+    .replace(/&/g, ' and ')
+    // Join words around apostrophes, as in "it's" -> "its".
+    .replace(/'/g, '')
+    // Panoptes replaces slashes in collection names before generating the slug.
+    .replace(/\//g, '-')
+    // Replace remaining non-ASCII letters, punctuation, and spaces with hyphens.
+    .replace(/[^a-z0-9-]+/g, '-')
+    // Collapse consecutive hyphens.
+    .replace(/-+/g, '-')
+    // Remove leading and trailing hyphens.
+    .replace(/^-|-$/g, '')
+  const isSavedName = name === collection.display_name
+  const urlPreview = collectionUrl && (isSavedName
+    ? collectionUrl
+    : `${collectionUrl.slice(0, collectionUrl.lastIndexOf('/') + 1)}${nameSlug}`)
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -118,10 +145,12 @@ function CollectionSettingsForm({
             />
           </FormField>
           <Text size='small'>{t(`Collection.CollectionSettingsModal.nameHelp`)}</Text>
-          {collectionUrl && (
+          {urlPreview && (
             <Text size='small'>
-              {t(`Collection.CollectionSettingsModal.url`)}{' '}
-              <Anchor href={collectionUrl} label={collectionUrl} />
+              {t(`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`)}{' '}
+              {isSavedName
+                ? <Anchor href={collectionUrl}><UrlPreview>{urlPreview}</UrlPreview></Anchor>
+                : <UrlPreview>{urlPreview}</UrlPreview>}
             </Text>
           )}
         </Box>
