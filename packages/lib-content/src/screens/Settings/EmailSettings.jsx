@@ -53,10 +53,7 @@ function EmailSettings ({
           />
         </Box>
 
-        <MaxWidthContent
-          className='Email-Settings-Page'
-          color={{ light: 'black', dark: 'white' }}
-        >
+        <MaxWidthContent className='Email-Settings-Page'>
           <SettingsHeading section='EmailSettings' />
 
           <AccountEmailForm

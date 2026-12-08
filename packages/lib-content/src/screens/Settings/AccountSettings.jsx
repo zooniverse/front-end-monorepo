@@ -53,10 +53,7 @@ function AccountSettings ({
           />
         </Box>
 
-        <MaxWidthContent
-          className='Account-Settings-Page'
-          color={{ light: 'black', dark: 'white' }}
-        >
+        <MaxWidthContent className='Account-Settings-Page'>
           <SettingsHeading section='AccountSettings' />
 
           <AccountNameForm
