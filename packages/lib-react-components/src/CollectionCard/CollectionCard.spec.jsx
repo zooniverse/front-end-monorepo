@@ -26,6 +26,19 @@ describe('components > shared > CollectionCard', function () {
     expect(screen.getByRole('link', { href: 'https://www.zooniverse.org/collections/testuser/best-of-the-best' })).toBeTruthy()
   })
 
+  it('should use the collection ID when the slug has no collection name', function () {
+    const collection = {
+      ...Default.args.collection,
+      display_name: '🤩',
+      id: '54321',
+      slug: 'xyz/'
+    }
+
+    render(<DefaultStory collection={collection} />)
+
+    expect(screen.getByRole('link', { href: 'https://www.zooniverse.org/collections/xyz/54321' })).toBeTruthy()
+  })
+
   it('should show a private collection icon when the collection is private', function () {
     render(<DefaultStory />)
 
@@ -54,5 +67,17 @@ describe('components > shared > CollectionCard', function () {
     render(<WithProjectSlugStory />)
 
     expect(screen.getByRole('link', { href: 'https://www.zooniverse.org/projects/researcher/testproject/collections/best-of-the-best' })).toBeTruthy()
+  })
+
+  it('should use the collection ID in the project URL when the slug has no collection name', function () {
+    const collection = {
+      ...WithProjectSlug.args.collection,
+      id: '493333',
+      slug: 'n8b/'
+    }
+
+    render(<WithProjectSlugStory collection={collection} />)
+
+    expect(screen.getByRole('link', { href: 'https://www.zooniverse.org/projects/researcher/testproject/collections/n8b/493333' })).toBeTruthy()
   })
 })
