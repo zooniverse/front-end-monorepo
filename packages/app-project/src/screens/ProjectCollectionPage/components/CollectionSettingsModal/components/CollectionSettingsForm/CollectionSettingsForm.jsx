@@ -93,9 +93,10 @@ function CollectionSettingsForm({
     // Remove leading and trailing hyphens.
     .replace(/^-|-$/g, '')
   const isSavedName = name === collection.display_name
+  const previewSlug = nameSlug || collection.id
   const urlPreview = collectionUrl && (isSavedName
     ? collectionUrl
-    : `${collectionUrl.slice(0, collectionUrl.lastIndexOf('/') + 1)}${nameSlug}`)
+    : `${collectionUrl.slice(0, collectionUrl.lastIndexOf('/') + 1)}${previewSlug}`)
 
   function handleSubmit(event) {
     event.preventDefault()

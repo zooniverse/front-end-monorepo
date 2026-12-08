@@ -29,4 +29,22 @@ describe('Component > CollectionSettingsModal URL preview', function () {
     expect(screen.getByRole('link', { name: '/collections/laurendunnigan/existing-slug' }).getAttribute('href'))
       .toBe('/collections/laurendunnigan/existing-slug')
   })
+
+  it('uses the collection ID in the preview when the changed name produces an empty slug', function () {
+    const collection = {
+      ...Meta.args.collection,
+      display_name: 'Existing name',
+      id: '54321'
+    }
+
+    render(<SettingsStory collection={collection} collectionUrl='/collections/xyz/existing-slug' />)
+
+    fireEvent.change(screen.getByLabelText('Collection.CollectionSettingsModal.name'), {
+      target: { value: '🍕' }
+    })
+
+    const preview = screen.getByText('/collections/xyz/54321')
+    expect(preview.tagName).toBe('CODE')
+    expect(screen.queryByRole('link', { name: /54321/ })).toBeNull()
+  })
 })
