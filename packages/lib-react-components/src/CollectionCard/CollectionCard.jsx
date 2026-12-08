@@ -84,9 +84,11 @@ function CollectionCard({ collection, projectSlug }) {
   const owner = links?.owner
   const subjectCount = links?.subjects?.length || 0
   const hasCollaborators = links?.collection_roles?.length > 1
+  const collectionName = slug.split('/').at(-1)
+  const collectionSlug = collectionName ? slug : `${slug}${collection.id}`
   const href = addQueryParams(projectSlug
-    ? `https://www.zooniverse.org/projects/${projectSlug}/collections/${slug}`
-    : `https://www.zooniverse.org/collections/${slug}`)
+    ? `https://www.zooniverse.org/projects/${projectSlug}/collections/${collectionSlug}`
+    : `https://www.zooniverse.org/collections/${collectionSlug}`)
 
   return (
     <StyledCollectionCard
