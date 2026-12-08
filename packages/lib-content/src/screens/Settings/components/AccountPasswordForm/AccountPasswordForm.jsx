@@ -9,6 +9,10 @@ function AccountPasswordForm ({
 }) {
   const { t } = useTranslation()
 
+  // This should be https://panoptes.zooniverse.org/profile for production.
+  // User _should_ already be signed in when they visit this page from
+  // www.zooniverse.org, but we can't be 100% sure, so we might need to give
+  // them a heads up before redirecting.
   const panoptesProfilePageUrl = `${config.oauth}/profile`
   
   return (
@@ -29,7 +33,5 @@ function AccountPasswordForm ({
     </Form>
   )
 }
-
-AccountPasswordForm.propTypes = {}
 
 export default AccountPasswordForm
