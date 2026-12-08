@@ -6,6 +6,7 @@ import { useTranslation } from 'next-i18next/pages'
 import addQueryParams from '@helpers/addQueryParams'
 
 import CollectionSettingsModal from './CollectionSettingsModal'
+import getCollectionRouteSlug from './helpers/getCollectionRouteSlug'
 import useCollectionMutations from './helpers/useCollectionMutations'
 
 function CollectionSettingsModalContainer({
@@ -62,9 +63,10 @@ function CollectionSettingsModalContainer({
     }
 
     try {
-      if (updatedCollection.slug !== slug) {
-        await cacheUpdatedCollection(updatedCollection)
-        await navigate(`/${projectSlug}/collections/${updatedCollection.slug}`)
+      const collectionSlug = getCollectionRouteSlug(updatedCollection)
+      if (collectionSlug !== slug) {
+        await cacheUpdatedCollection(updatedCollection, collectionSlug)
+        await navigate(`/${projectSlug}/collections/${collectionSlug}`)
       }
       onClose()
     } catch (navigationError) {
