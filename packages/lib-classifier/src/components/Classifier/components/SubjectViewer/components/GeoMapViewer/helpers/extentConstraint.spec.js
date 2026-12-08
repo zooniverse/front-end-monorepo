@@ -58,6 +58,32 @@ describe('helpers > extentConstraint', function () {
       expect(map.getView().getMinZoom()).to.be.above(0)
     })
 
+    it('lets the view zoom out further when the map gets narrower', function () {
+      const { map } = buildMap()
+      constrainMapToExtent(map, EXTENT)
+      const wideFloor = map.getView().getMinZoom()
+      map.setSize([400, 600])
+      expect(map.getView().getMinZoom()).to.be.below(wideFloor)
+    })
+
+    it('keeps a workflow minZoom when the map changes size', function () {
+      const { map } = buildMap()
+      constrainMapToExtent(map, EXTENT, { minZoom: 3 })
+      map.setSize([400, 600])
+      expect(map.getView().getMinZoom()).to.equal(3)
+    })
+
+    it('stops following size changes once the subject is constrained again', function () {
+      const { map } = buildMap()
+      constrainMapToExtent(map, EXTENT)
+      constrainMapToExtent(map, [0, 0, 100, 50])
+      const view = map.getView()
+      const floor = view.getMinZoom()
+      map.setSize([400, 600])
+      expect(map.getView()).to.equal(view)
+      expect(view.getMinZoom()).to.be.below(floor)
+    })
+
     it('preserves the current center and zoom', function () {
       const { map } = buildMap()
       map.getView().setCenter([500, 250])

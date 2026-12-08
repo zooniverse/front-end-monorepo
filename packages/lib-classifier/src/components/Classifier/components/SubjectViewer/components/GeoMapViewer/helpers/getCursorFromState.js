@@ -7,13 +7,11 @@ import getDrawModeCursor from './getDrawModeCursor'
 import getInteractionStates from './getInteractionStates'
 import getPixelDistance from './getPixelDistance'
 import { isPixelNearPointCenter, POINT_CENTER_HIT_RADIUS_PIXELS, getFeaturePixelsAcrossWorldCopies } from './hitTesting'
-import isLineStringFeature from './isLineStringFeature'
+import { getPathVertices, isPathFeature } from './pathFeatures'
 
 function getDrawCursor({ map, layer, select, draw, modify, pixel, dragging }) {
   const selectedFeature = select.getFeatures().item(0)
-  const coords = isLineStringFeature(selectedFeature)
-    ? selectedFeature.getGeometry().getCoordinates?.() || []
-    : []
+  const coords = isPathFeature(selectedFeature) ? getPathVertices(selectedFeature) : []
   const isOnSelectedVertex = coords.some((coord) => (
     getPixelDistance(pixel, map.getPixelFromCoordinate(coord)) <= 10
   ))

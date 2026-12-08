@@ -51,6 +51,16 @@ describe('helpers > fitViewToExtent', function () {
     expect(groundResolution(map) * VIEWPORT[0]).to.be.at.least(1000)
   })
 
+  it('should fit no closer than a workflow cap', function () {
+    fitViewToExtent(map, POINT_EXTENT, 0, undefined, 9)
+    expect(map.getView().getZoom()).to.equal(9)
+  })
+
+  it('should fit closer than the code cap when a workflow allows it', function () {
+    fitViewToExtent(map, CELL_EXTENT, 0, undefined, 19)
+    expect(map.getView().getZoom()).to.be.greaterThan(MAX_FIT_ZOOM)
+  })
+
   it('should keep a large subject fitted rather than zoomed in', function () {
     const lakeExtent = [...fromLonLat([-91.05, 47.96]), ...fromLonLat([-90.97, 48.01])]
     fitViewToExtent(map, lakeExtent, 0)

@@ -126,8 +126,9 @@ function createModifyUncertaintyInteraction({
     const centerCoordinates = state.draggedFeature.getGeometry().getCoordinates()
 
     // Wrap drag X to nearest world copy of the center so cross-dateline radii stay short.
-    const extent = map.getView().getProjection().getExtent()
-    const worldWidth = extent ? extent[2] - extent[0] : 0
+    const projection = map.getView().getProjection()
+    const extent = projection.getExtent()
+    const worldWidth = extent && projection.canWrapX() ? extent[2] - extent[0] : 0
     let dragX = coordinate[0]
     if (worldWidth > 0) {
       const rawDelta = coordinate[0] - centerCoordinates[0]

@@ -1,10 +1,11 @@
 import { Map, View, Feature } from 'ol'
 import LineStringGeom from 'ol/geom/LineString'
 import PointGeom from 'ol/geom/Point'
+import PolygonGeom from 'ol/geom/Polygon'
 import { Select } from 'ol/interaction'
 import VectorSource from 'ol/source/Vector'
 import VectorLayer from 'ol/layer/Vector'
-import createGeoLineStringModifyInteraction, { hasLineStringFeature } from './createGeoLineStringModifyInteraction'
+import createGeoLineStringModifyInteraction, { hasPathFeature } from './createGeoLineStringModifyInteraction'
 
 function buildMap(source) {
   const layer = new VectorLayer({ source })
@@ -15,27 +16,33 @@ function buildMap(source) {
   return { map, layer }
 }
 
-describe('helpers > hasLineStringFeature', function () {
+describe('helpers > hasPathFeature', function () {
   it('returns false for an empty or missing features array', function () {
-    expect(hasLineStringFeature([])).to.equal(false)
-    expect(hasLineStringFeature(null)).to.equal(false)
-    expect(hasLineStringFeature(undefined)).to.equal(false)
+    expect(hasPathFeature([])).to.equal(false)
+    expect(hasPathFeature(null)).to.equal(false)
+    expect(hasPathFeature(undefined)).to.equal(false)
   })
 
   it('returns false when only non-LineString features are present', function () {
     const point = new Feature({ geometry: new PointGeom([0, 0]) })
-    expect(hasLineStringFeature([point])).to.equal(false)
+    expect(hasPathFeature([point])).to.equal(false)
   })
 
   it('returns true when at least one feature is a LineString', function () {
     const line = new Feature({ geometry: new LineStringGeom([[0, 0], [1, 1]]) })
-    expect(hasLineStringFeature([line])).to.equal(true)
+    expect(hasPathFeature([line])).to.equal(true)
+  })
+
+  it('returns true for a polygon a tool drew, and false for a subject\'s own polygon', function () {
+    const ring = [[[0, 0], [10, 0], [10, 10], [0, 0]]]
+    expect(hasPathFeature([new Feature({ geometry: new PolygonGeom(ring), toolIndex: 0 })])).to.equal(true)
+    expect(hasPathFeature([new Feature({ geometry: new PolygonGeom(ring) })])).to.equal(false)
   })
 
   it('returns true in a mixed collection containing a LineString', function () {
     const point = new Feature({ geometry: new PointGeom([0, 0]) })
     const line = new Feature({ geometry: new LineStringGeom([[0, 0], [1, 1]]) })
-    expect(hasLineStringFeature([point, line])).to.equal(true)
+    expect(hasPathFeature([point, line])).to.equal(true)
   })
 })
 

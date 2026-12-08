@@ -37,7 +37,7 @@ Task definition shape:
 
 ### Tools
 
-Both tool types support:
+All tool types support:
 
 - _label (string)_ display name for the tool
 - _color (string)_ stroke/fill color for features drawn with the tool
@@ -54,6 +54,9 @@ For `Point` tools, creation is enabled only when `max` is greater than 0; withou
 
 - _min_vertices (number = 2)_ minimum vertices per line
 - _max_vertices (number)_ maximum vertices per line, enforced while drawing and editing
+- _freehand (boolean = false)_ draw by dragging instead of one point per click; the vertex bounds do not apply
+
+`Polygon` tools draw a closed area, written to the annotation as a GeoJSON `Polygon`. They support the same settings as `SegmentedLine`, with _min_vertices (number = 3)_. A polygon the subject provides (its survey area, say) carries no `toolIndex`, so it is outlined only: it cannot be edited or deleted and does not count toward `min` or `max`.
 
 Panoptes may serve the count fields as strings; the tool models coerce them to numbers.
 

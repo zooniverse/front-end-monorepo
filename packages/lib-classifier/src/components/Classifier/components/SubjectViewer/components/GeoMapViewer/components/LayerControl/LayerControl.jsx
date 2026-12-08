@@ -12,6 +12,8 @@ const TabList = styled(Box).attrs({
   background: ${props => (props.theme.dark ? props.theme.global.colors['dark-3'] : '#fff')};
   border: 1px solid ${props => props.theme.global.colors['light-5']};
   border-radius: 4px;
+  max-height: 50vh;
+  overflow-y: auto;
   padding: 2px;
 `
 

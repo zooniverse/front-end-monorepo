@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { UNIT_OPTION_TO_SCALE_LINE_UNITS } from '../helpers/constants'
 import createGeoLineStringInteraction from '../helpers/createGeoLineStringInteraction'
 import createGeoLineStringModifyInteraction from '../helpers/createGeoLineStringModifyInteraction'
+import { isPathTool } from '../helpers/pathFeatures'
 import createGeoPointInteraction from '../helpers/createGeoPointInteraction'
 import createMeasureInteraction from '../helpers/createMeasureInteraction'
 import createModifyUncertaintyInteraction from '../helpers/createModifyUncertaintyInteraction'
@@ -101,7 +102,7 @@ export default function useMapInteractions({
       },
       getMaxVertices: () => {
         const tool = geoDrawingTask?.activeTool
-        return tool?.type === 'SegmentedLine' ? tool.max_vertices : undefined
+        return isPathTool(tool?.type) ? tool.max_vertices : undefined
       }
     })
 

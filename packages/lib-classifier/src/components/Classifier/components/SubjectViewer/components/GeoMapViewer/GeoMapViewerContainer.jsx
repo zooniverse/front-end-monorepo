@@ -2,7 +2,7 @@ import asyncStates from '@zooniverse/async-states'
 import { Box } from 'grommet'
 import { observer } from 'mobx-react'
 import { func } from 'prop-types'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useStores, useSubjectJSON } from '@hooks'
 import GeoMapViewer from './GeoMapViewer'
@@ -28,17 +28,58 @@ export function storeMapper(classifierStore) {
   const tileLayers = Array.isArray(configuredTileLayers) ? configuredTileLayers : EMPTY_TILE_LAYERS
   const configuredOverlayLayers = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.overlay_layers
   const overlayLayers = Array.isArray(configuredOverlayLayers) ? configuredOverlayLayers : EMPTY_OVERLAY_LAYERS
+  const viewerConfig = classifierStore.workflows?.active?.configuration?.subject_viewer_config
+  const projection = viewerConfig?.projection
+  const viewConfig = viewerConfig?.view
+  const controls = viewerConfig?.controls
+  const paneLabels = viewerConfig?.pane_labels
+  const split = viewerConfig?.split
 
   const latest = subject?.stepHistory.latest
 
   return {
     activeStepTasks,
+    controls,
     latest,
     loadingState,
     overlayLayers,
+    paneLabels,
+    projection,
+    split,
     subject,
-    tileLayers
+    tileLayers,
+    viewConfig
   }
+}
+
+// A subject's second JSON location describes the air photo shown beside the map.
+export function getPhotoUrl(subject) {
+  const jsonLocations = subject?.locations?.filter(location => location.type === 'application') ?? []
+  return jsonLocations[1]?.url
+}
+
+// The viewer waits for the photo, so the map fits once, at the width it keeps beside the photo.
+export function usePhotoGeoJSON(subject) {
+  const url = getPhotoUrl(subject)
+  const [loaded, setLoaded] = useState({ url: undefined, photo: null })
+
+  useEffect(() => {
+    let current = true
+    if (url) {
+      fetch(url)
+        .then(response => response.json())
+        .then(data => current && setLoaded({ url, photo: data }))
+        .catch((error) => {
+          console.error(error)
+          if (current) setLoaded({ url, photo: null })
+        })
+    }
+    return () => { current = false }
+  }, [url])
+
+  if (!url) return { photo: null, waiting: false }
+  if (loaded.url !== url) return { photo: null, waiting: true }
+  return { photo: loaded.photo, waiting: false }
 }
 
 const DEFAULT_HANDLER = () => true
@@ -49,11 +90,16 @@ function GeoMapViewerContainer ({
 }) {
   const {
     activeStepTasks,
+    controls,
     latest,
     loadingState,
     overlayLayers,
+    paneLabels,
+    projection,
+    split,
     subject,
-    tileLayers
+    tileLayers,
+    viewConfig
   } = useStores(storeMapper)
   const {
     data,
@@ -66,6 +112,7 @@ function GeoMapViewerContainer ({
     onReady,
     subject
   })
+  const { photo: photoGeoJSON, waiting: waitingForPhoto } = usePhotoGeoJSON(subject)
 
   let geoJSONData = null
   let referenceData = null
@@ -82,6 +129,18 @@ function GeoMapViewerContainer ({
       geoAnnotation.update(geoJSONData)
     }
   }, [geoJSONData, latest?.annotations])
+
+  // Tell the time task which day it is at the subject, and where the subject is.
+  const sunTimeTask = activeStepTasks.find(task => task?.type === 'sunTime')
+  const subjectDate = geoJSONData?.lighting?.date
+  const subjectBbox = geoJSONData?.bbox
+  useEffect(() => {
+    if (!sunTimeTask) return
+    const [west, south, east, north] = subjectBbox ?? []
+    sunTimeTask.setPlace(subjectDate && subjectBbox
+      ? { date: subjectDate, latitude: (south + north) / 2, longitude: (west + east) / 2 }
+      : null)
+  }, [sunTimeTask, subjectDate, subjectBbox])
 
   function handleFeaturesChange(updatedFeatureCollection) {
     const geoAnnotation = latest?.annotations?.find(annotation => annotation?.taskType === 'geoDrawing')
@@ -110,7 +169,7 @@ function GeoMapViewerContainer ({
     }
   }
 
-  if (loadingState === asyncStates.loading || loading) {
+  if (loadingState === asyncStates.loading || loading || waitingForPhoto) {
     return null
   }
   if (error) {
@@ -123,11 +182,18 @@ function GeoMapViewerContainer ({
     <Box fill>
       {referenceData && <ReferenceData data={referenceData} />}
       <GeoMapViewer
+        controls={controls}
         geoDrawingTask={geoDrawingTask}
         geoJSON={geoJSONData}
         overlayLayers={overlayLayers}
+        paneLabels={paneLabels}
+        photoGeoJSON={photoGeoJSON}
+        projection={projection}
+        split={split}
         subjectId={subject.id}
+        sunTimeTask={sunTimeTask}
         tileLayers={tileLayers}
+        viewConfig={viewConfig}
         onFeaturesChange={handleFeaturesChange}
         onMapExtentChange={handleMapExtentChange}
         onSelectedFeatureChange={handleSelectedFeatureChange}

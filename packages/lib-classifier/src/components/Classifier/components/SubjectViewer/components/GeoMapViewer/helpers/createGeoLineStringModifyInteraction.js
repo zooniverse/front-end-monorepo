@@ -2,16 +2,15 @@ import { primaryAction } from 'ol/events/condition'
 import Modify from 'ol/interaction/Modify'
 
 import { clampToSubjectExtent } from './extentConstraint'
-import isLineStringFeature from './isLineStringFeature'
+import { getPathVertices, isPathFeature, setPathVertices } from './pathFeatures'
 
-export function hasLineStringFeature(features) {
-  return Boolean(features?.some(isLineStringFeature))
+export function hasPathFeature(features) {
+  return Boolean(features?.some(isPathFeature))
 }
 
 function clampFeaturesToSubjectExtent(map, features) {
-  features.filter(isLineStringFeature).forEach((feature) => {
-    const geometry = feature.getGeometry()
-    geometry.setCoordinates(geometry.getCoordinates().map((coordinate) => clampToSubjectExtent(map, coordinate)))
+  features.filter(isPathFeature).forEach((feature) => {
+    setPathVertices(feature, getPathVertices(feature).map((coordinate) => clampToSubjectExtent(map, coordinate)))
     feature.changed()
   })
 }
@@ -25,15 +24,15 @@ function createGeoLineStringModifyInteraction({
   let isModifying = false
 
   function getSelectedLineStringVertexCount() {
-    const feature = selectInteraction.getFeatures().getArray().find(isLineStringFeature)
+    const feature = selectInteraction.getFeatures().getArray().find(isPathFeature)
     if (!feature) return null
-    return feature.getGeometry().getCoordinates().length
+    return getPathVertices(feature).length
   }
 
   const modify = new Modify({
     features: selectInteraction.getFeatures(),
     pixelTolerance: 10,
-    condition: (event) => primaryAction(event) && hasLineStringFeature(selectInteraction.getFeatures().getArray()),
+    condition: (event) => primaryAction(event) && hasPathFeature(selectInteraction.getFeatures().getArray()),
     insertVertexCondition: () => {
       const max = typeof getMaxVertices === 'function' ? getMaxVertices() : undefined
       if (typeof max !== 'number') return true

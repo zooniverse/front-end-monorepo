@@ -4,7 +4,7 @@ import Draw from 'ol/interaction/Draw'
 import { createEditingStyle } from 'ol/style/Style'
 
 import { isWithinSubjectExtent } from './extentConstraint'
-import isLineStringFeature from './isLineStringFeature'
+import { getPathGeometryType, isPathFeature, isPathTool } from './pathFeatures'
 import { selectCreatedFeature } from './mapSelection'
 import stampCreatedFeature from './stampCreatedFeature'
 
@@ -34,9 +34,9 @@ export function buildSketchStyleFn({ map, featuresLayer, getIsDrawing }) {
   }
 }
 
-function countLineStringFeaturesForTool(source, toolIndex) {
+function countPathFeaturesForTool(source, toolIndex, geometryType) {
   return source.getFeatures().filter((feature) => {
-    if (!isLineStringFeature(feature)) return false
+    if (!isPathFeature(feature) || feature.getGeometry().getType() !== geometryType) return false
     if (typeof toolIndex !== 'number') return true
     return feature.get?.('toolIndex') === toolIndex
   }).length
@@ -53,10 +53,15 @@ function createGeoLineStringInteraction({
 
   const activeTool = geoDrawingTask?.activeTool
   const activeToolIndex = geoDrawingTask?.activeToolIndex
-  const minPoints = activeTool?.type === 'SegmentedLine' ? activeTool.min_vertices : undefined
-  const maxPoints = activeTool?.type === 'SegmentedLine' ? activeTool.max_vertices : undefined
-  const featureCountMax = activeTool?.type === 'SegmentedLine' ? activeTool.max : undefined
-  const effectiveMin = typeof minPoints === 'number' ? minPoints : 2
+  // The line tool draws an open line and the polygon tool a closed area; everything else here is shared.
+  const isPath = isPathTool(activeTool?.type)
+  const geometryType = getPathGeometryType(activeTool?.type) ?? 'LineString'
+  // Dragging sets a freehand path's points, so the points-per-path bounds do not apply.
+  const freehand = isPath && !!activeTool.freehand
+  const minPoints = isPath && !freehand ? activeTool.min_vertices : undefined
+  const maxPoints = isPath && !freehand ? activeTool.max_vertices : undefined
+  const featureCountMax = isPath ? activeTool.max : undefined
+  const effectiveMin = typeof minPoints === 'number' ? minPoints : (geometryType === 'Polygon' ? 3 : 2)
 
   function isDuplicateVertexClick(event) {
     const sketch = draw.getOverlay().getSource().getFeatures()
@@ -70,19 +75,26 @@ function createGeoLineStringInteraction({
     })
   }
 
+  // A new line starts with the main button, inside the subject, and not on a line already drawn.
+  function canStartAt(event) {
+    if (!primaryAction(event)) return false
+    if (!isWithinSubjectExtent(map, event.coordinate)) return false
+    if (!featuresLayer) return true
+    return !map.hasFeatureAtPixel(event.pixel, {
+      layerFilter: (layer) => layer === featuresLayer,
+      hitTolerance: FEATURE_HIT_TOLERANCE_PX
+    })
+  }
+
   const draw = new Draw({
     source,
-    type: 'LineString',
+    type: geometryType,
     condition: (event) => {
-      if (!primaryAction(event)) return false
-      if (!isWithinSubjectExtent(map, event.coordinate)) return false
-      if (isDrawing) return !isDuplicateVertexClick(event)
-      if (!featuresLayer) return true
-      return !map.hasFeatureAtPixel(event.pixel, {
-        layerFilter: (layer) => layer === featuresLayer,
-        hitTolerance: FEATURE_HIT_TOLERANCE_PX
-      })
+      if (isDrawing) return primaryAction(event) && isWithinSubjectExtent(map, event.coordinate) && !isDuplicateVertexClick(event)
+      return canStartAt(event)
     },
+    // OL skips `condition` in freehand mode, so the same start rules go here; once drawing, the drag carries on.
+    freehandCondition: event => freehand && (isDrawing || canStartAt(event)),
     style: buildSketchStyleFn({ map, featuresLayer, getIsDrawing: () => isDrawing }),
     ...(typeof minPoints === 'number' ? { minPoints } : {}),
     ...(typeof maxPoints === 'number' ? { maxPoints } : {})
@@ -121,7 +133,7 @@ function createGeoLineStringInteraction({
     selectCreatedFeature(selectInteraction, feature)
 
     // drawend fires before source.addFeature, so include the in-flight feature.
-    if (typeof featureCountMax === 'number' && countLineStringFeaturesForTool(source, activeToolIndex) + 1 >= featureCountMax) {
+    if (typeof featureCountMax === 'number' && countPathFeaturesForTool(source, activeToolIndex, geometryType) + 1 >= featureCountMax) {
       draw.setActive(false)
     }
   })
@@ -132,7 +144,7 @@ function createGeoLineStringInteraction({
   })
 
   function isCapped() {
-    return typeof featureCountMax === 'number' && countLineStringFeaturesForTool(source, activeToolIndex) >= featureCountMax
+    return typeof featureCountMax === 'number' && countPathFeaturesForTool(source, activeToolIndex, geometryType) >= featureCountMax
   }
 
   return {

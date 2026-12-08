@@ -17,6 +17,16 @@ describe('Model > SegmentedLineTool', function () {
     expect(tool.color).to.equal('')
   })
 
+  it('should default freehand to false, so lines are drawn click by click', function () {
+    const tool = SegmentedLineTool.create({ type: 'SegmentedLine' })
+    expect(tool.freehand).to.equal(false)
+  })
+
+  it('should keep freehand: true from the workflow', function () {
+    const tool = SegmentedLineTool.create({ type: 'SegmentedLine', freehand: true })
+    expect(tool.freehand).to.equal(true)
+  })
+
   it('should default label to empty string', function () {
     const tool = SegmentedLineTool.create({ type: 'SegmentedLine' })
     expect(tool.label).to.equal('')

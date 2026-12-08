@@ -176,7 +176,10 @@
       "chartLabel": "Bar chart"
     },
     "GeoMapViewer": {
+      "controlsLabel": "Map controls",
       "mapLabel": "Interactive map",
+      "photoControlsLabel": "Air photo controls",
+      "photoLabel": "Air photo",
       "CoordinateInput": {
         "error": {
           "invalidFormat": "Coordinates must be in \"latitude, longitude\" format (44.98, -93.22)"
@@ -203,6 +206,16 @@
         "clickToContinue": "Click to continue measuring",
         "clickToStart": "Click to start measuring"
       },
+      "PaneDivider": {
+        "label": "Resize the map and photo"
+      },
+      "PhotoPreviewControl": {
+        "fromPairs": "Placed from your {{count}} pairs",
+        "fromSubject": "Placed from the earlier rough fit",
+        "needsPairs": "Mark {{count}} pairs to preview",
+        "opacity": "Photo opacity",
+        "preview": "Preview photo on map"
+      },
       "RecenterButton": {
         "ariaLabel": "Recenter to features"
       },
@@ -210,6 +223,10 @@
       "ResetButton": {
         "ariaLabel": "Reset features to original position",
         "confirm": "Are you sure you want to reset the features on the map to their original positions?"
+      },
+      "RotateButton": {
+        "left": "Rotate left",
+        "right": "Rotate right"
       },
       "TileLoadStatus": {
         "failed": "Some map imagery failed to load.",

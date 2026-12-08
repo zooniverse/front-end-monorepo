@@ -16,6 +16,13 @@ describe('helpers > getInteractionStates', function () {
     })
   })
 
+  describe('when the Polygon tool is active and measure mode is off', function () {
+    it('activates the same interactions as the SegmentedLine tool', function () {
+      expect(getInteractionStates({ activeToolType: 'Polygon', isMeasureModeActive: false }))
+        .to.deep.equal(getInteractionStates({ activeToolType: 'SegmentedLine', isMeasureModeActive: false }))
+    })
+  })
+
   describe('when measure mode is on (any active tool)', function () {
     it('activates Measure and disables every feature interaction', function () {
       expect(getInteractionStates({ activeToolType: 'SegmentedLine', isMeasureModeActive: true })).to.deep.equal({
@@ -56,6 +63,14 @@ describe('helpers > getInteractionStates', function () {
         modifyUncertainty: true,
         moveToClick: true
       })
+    })
+  })
+
+  describe('when the TiePoint tool is active with creation enabled and measure mode is off', function () {
+    it('places points the way the Point tool does', function () {
+      expect(getInteractionStates({ activeToolType: 'TiePoint', isMeasureModeActive: false, canCreatePoints: true })).to.deep.equal(
+        getInteractionStates({ activeToolType: 'Point', isMeasureModeActive: false, canCreatePoints: true })
+      )
     })
   })
 

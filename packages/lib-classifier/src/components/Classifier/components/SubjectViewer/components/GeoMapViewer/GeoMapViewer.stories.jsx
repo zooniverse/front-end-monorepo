@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { fromLonLat } from 'ol/proj'
 
 import GeoMapViewer from './GeoMapViewer'
+import ANTARCTIC_TILE_LAYERS from './antarcticTileLayers.json'
 
+import InputStatus from '@plugins/tasks/components/InputStatus'
 import GeoDrawingTask from '@plugins/tasks/experimental/geoDrawing/task/models/GeoDrawingTask'
 
 export default {
@@ -56,6 +58,24 @@ export const WithMultipleLayers = {
   render: () => <MultiLayerStory />,
 }
 
+const MCMURDO_DRY_VALLEYS = [162.5, -77.6]
+
+function AntarcticStory(props) {
+  const [map, setMap] = useState(null)
+
+  useEffect(() => {
+    if (!map) return
+    map.getView().setCenter(fromLonLat(MCMURDO_DRY_VALLEYS, 'EPSG:3031'))
+    map.getView().setZoom(9)
+  }, [map])
+
+  return <GeoMapViewer {...props} onMapReady={setMap} projection='EPSG:3031' tileLayers={ANTARCTIC_TILE_LAYERS} />
+}
+
+export const McMurdoDryValleys = {
+  render: () => <AntarcticStory />,
+}
+
 export const WithOverlayLayers = {
   args: {
     tileLayers: [
@@ -88,6 +108,107 @@ export const WithOverlayLayers = {
       ]
     }
   }
+}
+
+const WORKFLOW_VIEW = {
+  bbox: [-91.05, 47.96, -90.97, 48.01],
+  zoom: 9,
+  minZoom: 5,
+  maxZoom: 15
+}
+
+export const WorkflowViewDefaults = {
+  args: {
+    viewConfig: WORKFLOW_VIEW,
+    geoJSON: {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-91.0125, 47.9847] },
+          properties: {}
+        }
+      ]
+    }
+  }
+}
+
+export const SubjectViewOverrides = {
+  args: {
+    viewConfig: WORKFLOW_VIEW,
+    geoJSON: {
+      type: 'FeatureCollection',
+      bbox: [-90.60, 47.90, -90.50, 47.95],
+      view: { zoom: 13, minZoom: 10 },
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-90.55, 47.925] },
+          properties: {}
+        }
+      ]
+    }
+  }
+}
+
+export const SideBySide = {
+  args: {
+    tileLayers: ANTARCTIC_TILE_LAYERS,
+    geoJSON: {
+      type: 'FeatureCollection',
+      features: [],
+      bbox: [162.20121, -77.75977, 162.64084, -77.66618],
+      view: { projection: 'EPSG:3031' }
+    },
+    photoGeoJSON: {
+      type: 'FeatureCollection',
+      features: [],
+      image: {
+        url: 'https://tiles.notable.science:8632/cog/photo-test.tif',
+        width: 2048,
+        height: 2048
+      }
+    }
+  }
+}
+
+function TiePointPairsStory({ max, ...props }) {
+  const [geoDrawingTask] = useState(() => GeoDrawingTask.create({
+    taskKey: 'T0',
+    activeToolIndex: 0,
+    tools: [{ type: 'TiePoint', label: 'Tie points', max }],
+    type: 'geoDrawing'
+  }))
+  const [count, setCount] = useState(0)
+
+  function handleFeaturesChange(featureCollection) {
+    const features = featureCollection?.features ?? []
+    window.__geoFeatures = features
+    setCount(features.length)
+  }
+
+  return (
+    <>
+      <GeoMapViewer {...props} geoDrawingTask={geoDrawingTask} onFeaturesChange={handleFeaturesChange} />
+      <div data-testid='pair-status'>
+        <InputStatus count={count} tool={geoDrawingTask.tools[0]} />
+      </div>
+    </>
+  )
+}
+
+export const TiePointPairs = {
+  argTypes: {
+    max: {
+      control: { type: 'number', min: 0, step: 1 },
+      description: 'Maximum number of tie point pairs a volunteer can place. Blank = 4.'
+    }
+  },
+  args: {
+    ...SideBySide.args,
+    max: undefined
+  },
+  render: (args) => <TiePointPairsStory {...args} />
 }
 
 export const WithGeoDrawingTask = {

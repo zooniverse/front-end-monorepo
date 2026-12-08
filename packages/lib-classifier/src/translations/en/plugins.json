@@ -45,6 +45,15 @@
     "otherLabel": "Other...",
     "selectPlaceholder": "Choose an answer"
   },
+  "SunTimeTask": {
+    "clock": "Clock: {{clock}}",
+    "clocks": {
+      "solar": "Local solar time",
+      "utc": "UTC"
+    },
+    "noDate": "This subject has no date, so there is no day to pick a time from.",
+    "timeOfDay": "Time of day"
+  },
   "SurveyTask": {
     "CharacteristicsFilter": {
       "clearFilters": "Clear filters",

@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { POINTER_MOVE_HIT_CHECK_INTERVAL_MS, POINTER_MOVE_HIT_CHECK_MIN_DELTA_PIXELS } from '../helpers/constants'
 import getCursorFromState, { isPointerOverFeature } from '../helpers/getCursorFromState'
 import getPixelDistance from '../helpers/getPixelDistance'
-import isLineStringFeature from '../helpers/isLineStringFeature'
+import { getPathVertices, isPathFeature, isPathTool } from '../helpers/pathFeatures'
 
 export default function useMapCursor({
   map,
@@ -78,11 +78,11 @@ export default function useMapCursor({
     }
 
     function onPointerDown(event) {
-      const isDrawing = activeToolType === 'SegmentedLine' && !isMeasureModeActive
+      const isDrawing = isPathTool(activeToolType) && !isMeasureModeActive
       if (!isDrawing) return
       const selected = select.getFeatures().item(0)
-      if (!isLineStringFeature(selected)) return
-      const coords = selected.getGeometry().getCoordinates?.() || []
+      if (!isPathFeature(selected)) return
+      const coords = getPathVertices(selected)
       const nearVertex = coords.some((coord) => (
         getPixelDistance(event.pixel, map.getPixelFromCoordinate(coord)) <= 10
       ))

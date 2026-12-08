@@ -1,6 +1,7 @@
 import { Map, View, Feature } from 'ol'
 import LineStringGeom from 'ol/geom/LineString'
 import PointGeom from 'ol/geom/Point'
+import PolygonGeom from 'ol/geom/Polygon'
 import { Select } from 'ol/interaction'
 import VectorSource from 'ol/source/Vector'
 import VectorLayer from 'ol/layer/Vector'
@@ -295,6 +296,97 @@ describe('helpers > createGeoLineStringInteraction', function () {
       const result = styleFn(sketchPoint)
       expect(result).to.not.equal(null)
       expect(result).to.not.equal(undefined)
+    })
+  })
+
+  describe('freehand mode', function () {
+    const drawOf = () => map.getInteractions().getArray().find(i => i.constructor.name === 'Draw')
+    // A press with the main button at a map coordinate, the shape OL hands an interaction.
+    const pressAt = coordinate => ({ coordinate, pixel: [10, 10], originalEvent: { pointerId: 1, isPrimary: true, button: 0, pointerType: 'mouse' } })
+
+    function freehandTool (overrides = {}) {
+      return { activeToolIndex: 0, activeTool: { type: 'SegmentedLine', freehand: true, ...overrides } }
+    }
+
+    it('draws by dragging when the tool is freehand: a press inside the subject starts a freehand line', function () {
+      map.set('subjectExtent', [-100, -100, 100, 100])
+      const interaction = createGeoLineStringInteraction({ map, source, geoDrawingTask: freehandTool(), selectInteraction })
+      expect(drawOf().freehandCondition_(pressAt([0, 0]))).to.equal(true)
+      interaction.destroy()
+    })
+
+    it('starts no freehand line outside the subject', function () {
+      map.set('subjectExtent', [-100, -100, 100, 100])
+      const interaction = createGeoLineStringInteraction({ map, source, geoDrawingTask: freehandTool(), selectInteraction })
+      expect(drawOf().freehandCondition_(pressAt([500, 500]))).to.equal(false)
+      interaction.destroy()
+    })
+
+    it('ignores the points-per-line bounds, since dragging sets the points', function () {
+      const interaction = createGeoLineStringInteraction({
+        map, source, geoDrawingTask: freehandTool({ min_vertices: 5, max_vertices: 99 }), selectInteraction
+      })
+      expect(drawOf().minPoints_).to.equal(2)
+      expect(drawOf().maxPoints_).to.equal(Infinity)
+      interaction.destroy()
+    })
+
+    it('keeps click-by-click drawing, with its bounds, when the tool is not freehand', function () {
+      const interaction = createGeoLineStringInteraction({
+        map, source, geoDrawingTask: { activeToolIndex: 0, activeTool: { type: 'SegmentedLine', min_vertices: 5, max_vertices: 99 } }, selectInteraction
+      })
+      expect(drawOf().minPoints_).to.equal(5)
+      expect(drawOf().maxPoints_).to.equal(99)
+      expect(drawOf().freehandCondition_(pressAt([0, 0]))).to.equal(false)
+      interaction.destroy()
+    })
+  })
+
+  describe('polygon tool', function () {
+    const drawOf = () => map.getInteractions().getArray().find(i => i.constructor.name === 'Draw')
+    const polygonTask = (overrides = {}) => ({ activeToolIndex: 0, activeTool: { type: 'Polygon', min_vertices: 3, ...overrides } })
+
+    it('draws a closed area when the active tool is a Polygon', function () {
+      const interaction = createGeoLineStringInteraction({ map, source, geoDrawingTask: polygonTask(), selectInteraction })
+      expect(drawOf().type_).to.equal('Polygon')
+      expect(drawOf().minPoints_).to.equal(3)
+      interaction.destroy()
+    })
+
+    it('still draws an open line when the active tool is a SegmentedLine', function () {
+      const interaction = createGeoLineStringInteraction({
+        map, source, geoDrawingTask: { activeToolIndex: 0, activeTool: { type: 'SegmentedLine' } }, selectInteraction
+      })
+      expect(drawOf().type_).to.equal('LineString')
+      interaction.destroy()
+    })
+
+    it('forwards the points-per-area bounds', function () {
+      const interaction = createGeoLineStringInteraction({
+        map, source, geoDrawingTask: polygonTask({ min_vertices: 4, max_vertices: 9 }), selectInteraction
+      })
+      expect(drawOf().minPoints_).to.equal(4)
+      expect(drawOf().maxPoints_).to.equal(9)
+      interaction.destroy()
+    })
+
+    it('stops at the tool\'s maximum number of areas, counting only that tool\'s polygons', function () {
+      const ring = [[[0, 0], [10, 0], [10, 10], [0, 0]]]
+      source.addFeature(new Feature({ geometry: new PolygonGeom(ring) }))
+      source.addFeature(new Feature({ geometry: new LineStringGeom([[0, 0], [1, 1]]), toolIndex: 0 }))
+      const interaction = createGeoLineStringInteraction({ map, source, geoDrawingTask: polygonTask({ max: 1 }), selectInteraction })
+      expect(interaction.isCapped()).to.equal(false)
+      source.addFeature(new Feature({ geometry: new PolygonGeom(ring), toolIndex: 0 }))
+      expect(interaction.isCapped()).to.equal(true)
+      interaction.destroy()
+    })
+
+    it('draws a freehand area by dragging when the tool is freehand', function () {
+      map.set('subjectExtent', [-100, -100, 100, 100])
+      const interaction = createGeoLineStringInteraction({ map, source, geoDrawingTask: polygonTask({ freehand: true }), selectInteraction })
+      const press = { coordinate: [0, 0], pixel: [10, 10], originalEvent: { pointerId: 1, isPrimary: true, button: 0 } }
+      expect(drawOf().freehandCondition_(press)).to.equal(true)
+      interaction.destroy()
     })
   })
 })

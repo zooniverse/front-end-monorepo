@@ -1,1 +1,1 @@
-export { default } from './UnitSelect'
+export { default, UNIT_OPTIONS } from './UnitSelect'

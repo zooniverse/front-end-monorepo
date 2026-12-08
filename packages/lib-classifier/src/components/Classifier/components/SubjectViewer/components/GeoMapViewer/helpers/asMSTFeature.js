@@ -3,7 +3,8 @@ import * as features from '@plugins/tasks/experimental/geoDrawing/features/model
 
 const MODEL_KEY_BY_GEOMETRY_TYPE = {
   Point: 'Point',
-  LineString: 'SegmentedLine'
+  LineString: 'SegmentedLine',
+  Polygon: 'Polygon'
 }
 
 function toMSTFeature(olFeature) {

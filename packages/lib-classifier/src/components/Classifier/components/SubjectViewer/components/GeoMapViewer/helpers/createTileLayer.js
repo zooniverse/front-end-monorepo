@@ -10,8 +10,39 @@ import './registerProjections'
 
 const DEFAULT_WMS_FORMAT = 'image/png'
 
+export const DEFAULT_LIGHTING = { azimuth: 315, elevation: 30, exaggeration: 1 }
+
+// Values below this are a DEM's nodata fill (REMA uses -9999).
+const NODATA_CEILING = -1000
+
+function elevation (dx, dy) {
+  return ['*', ['var', 'exaggeration'], ['band', 1, dx, dy]]
+}
+
+function hillshadeStyle () {
+  const pixelSpan = ['*', 2, ['resolution']]
+  const dzdx = ['/', ['-', elevation(1, 0), elevation(-1, 0)], pixelSpan]
+  const dzdy = ['/', ['-', elevation(0, 1), elevation(0, -1)], pixelSpan]
+  const slope = ['atan', ['sqrt', ['+', ['^', dzdx, 2], ['^', dzdy, 2]]]]
+  const aspect = ['clamp', ['atan', ['-', 0, dzdx], dzdy], -Math.PI, Math.PI]
+  const sunElevation = ['*', Math.PI / 180, ['var', 'elevation']]
+  const sunAzimuth = ['*', Math.PI / 180, ['var', 'azimuth']]
+  const incidence = ['+',
+    ['*', ['sin', sunElevation], ['cos', slope]],
+    ['*', ['cos', sunElevation], ['sin', slope], ['cos', ['-', sunAzimuth, aspect]]]
+  ]
+  const shade = ['*', 255, ['clamp', incidence, 0, 1]]
+  return {
+    variables: DEFAULT_LIGHTING,
+    color: ['case',
+      ['<', ['band', 1], NODATA_CEILING], ['color', 0, 0, 0, 0],
+      ['color', shade, shade, shade, 1]
+    ]
+  }
+}
+
 function createTileLayer (descriptor) {
-  const { type, url, params, attributions, format, projection } = descriptor || {}
+  const { type, url, params, attributions, format, projection, hillshade } = descriptor || {}
   let source
 
   switch (type) {
@@ -47,9 +78,10 @@ function createTileLayer (descriptor) {
 
     case 'cog': {
       if (!url) throw new Error('createTileLayer: cog descriptor requires a url')
-      const cogSource = new GeoTIFF({ sources: [{ url }] })
+      const cogSource = new GeoTIFF({ sources: [{ url }], ...(hillshade ? { normalize: false } : {}) })
       if (attributions) cogSource.setAttributions(attributions)
-      return new WebGLTileLayer({ source: cogSource })
+      if (!hillshade) return new WebGLTileLayer({ source: cogSource })
+      return new WebGLTileLayer({ source: cogSource, style: hillshadeStyle(), properties: { hillshade: true } })
     }
 
     default:

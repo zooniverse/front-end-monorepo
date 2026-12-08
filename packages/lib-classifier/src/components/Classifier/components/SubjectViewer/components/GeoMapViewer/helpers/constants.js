@@ -1,4 +1,5 @@
 export const ZOOM_ANIMATION_DURATION_MS = 250
+export const ROTATION_STEP_DEGREES = 5
 // Fit small subjects close enough to annotate, without outrunning aerial imagery.
 // Temporarily resetting MAX_FIT_ZOOM to 12 for NfN launch, with intent to set to 19 for detailed views like with Beaver Dams project
 export const MAX_FIT_ZOOM = 12
@@ -10,9 +11,13 @@ export const TILE_STATUS_DELAY_MS = 750
 // Uncached WMS tiles can take many seconds; past this a hung request only blocks the tile queue.
 export const TILE_LOAD_TIMEOUT_MS = 60000
 
-export const GEOJSON_READ_OPTIONS = {
-  dataProjection: 'EPSG:4326',
-  featureProjection: 'EPSG:3857'
+export const DEFAULT_VIEW_PROJECTION = 'EPSG:3857'
+
+export function geoJSONOptions (map) {
+  return {
+    dataProjection: 'EPSG:4326',
+    featureProjection: map?.getView().getProjection() ?? DEFAULT_VIEW_PROJECTION
+  }
 }
 
 export const UNIT_OPTION_TO_SCALE_LINE_UNITS = {

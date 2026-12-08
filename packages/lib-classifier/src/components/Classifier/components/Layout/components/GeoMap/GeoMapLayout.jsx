@@ -24,16 +24,18 @@ const ContainerBox = styled(Box)`
 `
 
 const GeoMapSubjectContainer = styled(Box)`
+  container-type: inline-size;
   height: 100%;
   width: 100%;
 `
 
+// Never taller than three quarters of its own width, so a narrow window cannot make a tall thin map.
 const GeoMapViewerContainer = styled(Box)`
-  height: 90vh;
+  height: min(90vh, 75cqi);
   width: 100%;
 
   @media screen and (max-width: 768px) {
-    height: 70vh;
+    height: min(70vh, 75cqi);
   }
 `
 

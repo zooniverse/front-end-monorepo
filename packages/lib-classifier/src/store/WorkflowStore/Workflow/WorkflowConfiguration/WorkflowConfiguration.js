@@ -37,8 +37,10 @@ const WorkflowConfiguration = types.snapshotProcessor(
             zoomOutValue: types.number
           })
         ),
+        projection: types.maybe(types.string),
         tile_layers: types.maybe(types.frozen([])),
-        overlay_layers: types.maybe(types.frozen([]))
+        overlay_layers: types.maybe(types.frozen([])),
+        view: types.maybe(types.frozen({}))
       })
     ),
     video_loop: types.optional(types.boolean, false)

@@ -11,6 +11,7 @@ import UNIT_CONVERSIONS from '@helpers/unitConversions'
 
 import InputStatus from '@plugins/tasks/components/InputStatus'
 import FeatureCard from './components/FeatureCard'
+import PolygonIcon from './components/PolygonIcon'
 import RadiusSlider from './components/RadiusSlider'
 import SegmentedLineIcon from './components/SegmentedLineIcon'
 
@@ -61,6 +62,10 @@ const SegmentedLineToolIcon = styled(SegmentedLineIcon)`
   flex-shrink: 0;
 `
 
+const PolygonToolIcon = styled(PolygonIcon)`
+  flex-shrink: 0;
+`
+
 // 5 decimal places is about 1 m, enough to tell neighbouring marks apart.
 const COORDINATE_DECIMALS = 5
 
@@ -70,6 +75,7 @@ function formatDegrees (value) {
 
 const TOOL_ICONS = {
   SegmentedLine: SegmentedLineToolIcon,
+  Polygon: PolygonToolIcon,
   Point: ToolIcon
 }
 
@@ -111,10 +117,11 @@ function GeoDrawingTask({
     }
   }
 
-  const activeCoords = task.activeOlFeature
+  const isPointSelected = task.activeFeature?.geometry?.type === 'Point'
+  const activeCoords = isPointSelected && task.activeOlFeature
     ? transform(
         task.activeOlFeature?.getGeometry?.()?.getCoordinates?.() ?? [],
-        'EPSG:3857',
+        task.mapContext?.viewProjection ?? 'EPSG:3857',
         'EPSG:4326'
       )
     : []
@@ -128,7 +135,7 @@ function GeoDrawingTask({
         <Markdownz>{task.instruction}</Markdownz>
       </StyledText>
       
-      {task.activeFeature?.geometry?.type === 'Point' && task.activeOlFeature && (
+      {isPointSelected && task.activeOlFeature && (
         <FeatureCard
           lat={featureLat}
           lon={featureLon}
