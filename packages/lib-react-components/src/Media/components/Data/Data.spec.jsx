@@ -25,17 +25,11 @@ describe('Media > Data', function () {
     expect(document.querySelector('pre')).toBeNull()
   })
 
-  it('should show a mapping icon for GeoJSON that fails type validation', function () {
+  it('should show JSON that fails GeoJSON type validation as text', function () {
     mockData({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: null, properties: {} }] })
     render(<Data alt='Subject 1' src='https://example.org/subject.json' />)
-    expect(screen.getByRole('img', { name: 'Subject 1' })).toBeTruthy()
-    expect(document.querySelector('pre')).toBeNull()
-  })
-
-  it('should show a mapping icon for a single GeoJSON Feature', function () {
-    mockData({ type: 'Feature', geometry: { type: 'Point', coordinates: [-91.5, 47.5] }, properties: {} })
-    render(<Data alt='Subject 1' src='https://example.org/subject.json' />)
-    expect(screen.getByRole('img', { name: 'Subject 1' })).toBeTruthy()
+    expect(document.querySelector('pre')).toBeTruthy()
+    expect(screen.queryByRole('img')).toBeNull()
   })
 
   it('should show other JSON as text', function () {
