@@ -1,5 +1,5 @@
-import { Box, Form } from 'grommet'
-import { useTranslation } from 'react-i18next'
+import { Anchor, Form, Paragraph } from 'grommet'
+import { Trans, useTranslation } from 'react-i18next'
 
 import BigLabel from '../BigLabel/BigLabel'
 
@@ -7,6 +7,8 @@ function AccountPasswordForm ({
   ...rest
 }) {
   const { t } = useTranslation()
+
+  const panoptesProfilePagetUrl = 'https://panoptes.zooniverse.org/profile'
   
   return (
     <Form
@@ -16,6 +18,13 @@ function AccountPasswordForm ({
       <BigLabel as="h2">
         {t('Settings.AccountSettings.changePassword.title')}
       </BigLabel>
+      <Paragraph>
+        <Trans
+          i18nKey={t('Settings.AccountSettings.changePassword.body')}
+          t={t}
+          components={[<Anchor key='change-password-link' href={panoptesProfilePagetUrl} />]}
+        />
+      </Paragraph>
     </Form>
   )
 }
