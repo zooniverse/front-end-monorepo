@@ -15,6 +15,7 @@ import MaxWidthContent from '@components/MaxWidthContent/MaxWidthContent'
 
 import SettingsHeading from './components/SettingsHeading/SettingsHeading'
 import AccountNameForm from './components/AccountNameForm/AccountNameForm'
+import AccountPasswordForm from './components/AccountPasswordForm/AccountPasswordForm'
 
 function AccountSettings ({
   authUser
@@ -61,6 +62,8 @@ function AccountSettings ({
           <AccountNameForm
             authUser={authUser}
           />
+
+          <AccountPasswordForm />
           
         </MaxWidthContent>
       </StyledGrid>

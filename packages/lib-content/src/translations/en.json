@@ -629,7 +629,13 @@
   },
   "Settings": {
     "AccountSettings": {
-      "title": "Account"
+      "title": "Account",
+      "changePassword": {
+        "title": "Change Your Password",
+        "currentPassword": "Current Password",
+        "newPassword": "New Password",
+        "confirmNewPassword": "Confirm New Password"
+      }
     },
     "EmailSettings": {
       "title": "Email",
