@@ -31,8 +31,8 @@ export default function useCollectionMutations({ collectionId, slug }) {
     await collections.delete({ authorization: `Bearer ${token}`, id: collectionId })
   }
 
-  async function cacheUpdatedCollection(collection) {
-    await mutate({ slug: collection.slug, token }, collection, { revalidate: false })
+  async function cacheUpdatedCollection(collection, slug) {
+    await mutate({ slug, token }, collection, { revalidate: false })
   }
 
   async function clearDeletedCollection() {
