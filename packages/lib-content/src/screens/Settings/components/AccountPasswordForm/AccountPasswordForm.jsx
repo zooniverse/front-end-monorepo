@@ -1,5 +1,6 @@
 import { Anchor, Form, Paragraph } from 'grommet'
 import { Trans, useTranslation } from 'react-i18next'
+import { config } from '@zooniverse/panoptes-js'
 
 import BigLabel from '../BigLabel/BigLabel'
 
@@ -8,7 +9,7 @@ function AccountPasswordForm ({
 }) {
   const { t } = useTranslation()
 
-  const panoptesProfilePagetUrl = 'https://panoptes.zooniverse.org/profile'
+  const panoptesProfilePageUrl = `${config.oauth}/profile`
   
   return (
     <Form
@@ -22,7 +23,7 @@ function AccountPasswordForm ({
         <Trans
           i18nKey={t('Settings.AccountSettings.changePassword.body')}
           t={t}
-          components={[<Anchor key='change-password-link' href={panoptesProfilePagetUrl} />]}
+          components={[<Anchor key='change-password-link' href={panoptesProfilePageUrl} />]}
         />
       </Paragraph>
     </Form>

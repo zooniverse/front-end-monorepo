@@ -632,7 +632,7 @@
       "title": "Account",
       "changePassword": {
         "title": "Change Your Password",
-        "body": "To change your password, please visit <0>this page.</0>",
+        "body": "To change your password, please visit <0>this page.</0> You may be asked to sign in again with your current Zooniverse account.",
         "currentPassword": "Current Password",
         "newPassword": "New Password",
         "confirmNewPassword": "Confirm New Password"
