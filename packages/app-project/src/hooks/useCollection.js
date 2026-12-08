@@ -15,7 +15,14 @@ async function fetchCollection({ slug, token }) {
   const authorization = token ? `Bearer ${token}` : undefined
   
   const response = await collections.get({ authorization, query: { slug } })
-  return response?.body?.collections?.[0]
+  const collection = response?.body?.collections?.[0]
+  if (collection) return collection
+
+  const collectionId = slug.match(/\/(\d+)$/)?.[1]
+  if (!collectionId) return collection
+
+  const idResponse = await collections.get({ authorization, id: collectionId })
+  return idResponse?.body?.collections?.[0]
 }
 
 export default function useCollection({ slug }) {
