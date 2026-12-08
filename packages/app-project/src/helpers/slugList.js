@@ -41,7 +41,6 @@ const PFE_SLUGS = [
   'astorino/sovraimpressioni', // Issue with its combo task
   'astro-lab-ncmns/spiral-graph', // Freehand segment line and freehand shape deprecated from FEM
   'cmnbotany/notes-from-nature-capture-the-collections',
-  'dwhiter/aurora-zoo', // Subject image sizes difficult in FEM's classifier layout
   'gaia-zooniverse/gaia-vari', // SVG subjects aren't supported in FEM
   'hripsi-19/atmoselec-atmospheric-electricity-for-climate', // Issue with its combo task
   'hugo-ferreira/where-is-spoony', // Uses experimental "slider" subtask
@@ -63,7 +62,6 @@ const PFE_SLUGS = [
   'mollysimon/galaxy-zoo-crowdsourcing-activity', // Classrooms
   'mollysimon/planet-hunters-practice-module', // Classrooms
   'msbrhonclif/science-scribbler-key2cat', // Subject image sizes difficult in FEM's classifier layout
-  'msbrhonclif/science-scribbler-placenta-profiles', // Subject image sizes difficult in FEM's classifier layout
   'mschwamb/planet-four', // Uses experimental "fan tool"
   'newberry/postcard-tag',
   'nora-dot-eisner/planet-hunters-tess-mobile',
@@ -76,9 +74,7 @@ const PFE_SLUGS = [
   'sandorkruk/istrox', // Uses mini-course
   'tawakitom/penguins-from-above', // Subject image sizes difficult in FEM's classifier layout
   'tingard/galaxy-builder', // custom slider interface on finished project
-  'watchablewildlife/nebraska-wildlife-watch',
   'wildcam/wildcam-darien',
-  'wwt/stream-team-emerging-insect-explorer',
   'xbonnin/solar-radio-burst-tracker', // Freehand segment line and freehand shape deprecated from FEM
   'zooniverse/floating-forests',
   'zooniverse/intro2astro-hubbles-law', // Classrooms
