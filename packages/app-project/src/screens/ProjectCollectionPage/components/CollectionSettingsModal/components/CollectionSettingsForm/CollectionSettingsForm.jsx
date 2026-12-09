@@ -1,11 +1,10 @@
 import { Anchor, Box, Button, FormField, RadioButtonGroup, Text, TextArea, TextInput, ThemeContext } from 'grommet'
 import { Trash } from 'grommet-icons'
-import { arrayOf, bool, func, oneOf, shape, string } from 'prop-types'
+import { bool, func, node, shape, string } from 'prop-types'
 import { useState } from 'react'
 import { useTranslation } from 'next-i18next/pages'
 import styled from 'styled-components'
 
-import CollaboratorsSection from '../CollaboratorsSection'
 import SectionLabel from '../SectionLabel'
 
 const DESCRIPTION_LIMIT = 300
@@ -59,15 +58,13 @@ const UrlPreview = styled.code`
 `
 
 function CollectionSettingsForm({
+  children,
   collection,
   collectionUrl,
-  collaborators,
   error,
   loading = false,
   onClose,
   onDelete,
-  onRemoveCollaborator,
-  onRoleChange,
   onSubmit
 }) {
   const { t } = useTranslation('screens')
@@ -213,11 +210,7 @@ function CollectionSettingsForm({
           />
         </Box>
 
-        <CollaboratorsSection
-          collaborators={collaborators}
-          onRemoveCollaborator={onRemoveCollaborator}
-          onRoleChange={onRoleChange}
-        />
+        {children}
 
         <DeleteButton
           alignSelf='start'
@@ -235,8 +228,12 @@ function CollectionSettingsForm({
           </Text>
         )}
         <ActionButtons>
-          <ActionButton disabled label={t(`Collection.CollectionSettingsModal.addCollaborator`)} />
-          <DoneButton disabled={!onSubmit || loading} label={t(`Collection.CollectionSettingsModal.save`)} primary type='submit' />
+          <DoneButton
+            disabled={!onSubmit || loading}
+            label={t(`Collection.CollectionSettingsModal.done`)}
+            primary
+            type='submit'
+          />
         </ActionButtons>
       </Box>
     </ThemeContext.Extend>
@@ -244,24 +241,17 @@ function CollectionSettingsForm({
 }
 
 CollectionSettingsForm.propTypes = {
+  children: node,
   collection: shape({
     description: string,
     display_name: string,
     private: bool
   }),
   collectionUrl: string,
-  collaborators: arrayOf(shape({
-    display_name: string,
-    id: string,
-    login: string,
-    role: oneOf(['collaborator', 'contributor', 'viewer'])
-  })),
   error: string,
   loading: bool,
   onClose: func,
   onDelete: func,
-  onRemoveCollaborator: func,
-  onRoleChange: func,
   onSubmit: func
 }
 
