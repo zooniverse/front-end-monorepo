@@ -630,6 +630,10 @@
   "Settings": {
     "AccountSettings": {
       "title": "Account",
+      "cancelAccount": {
+        "title": "Cancel Your Account",
+        "body": "To cancel your account, please visit <0>this page.</0> You may be asked to sign in again with your current Zooniverse account."
+      },
       "changePassword": {
         "title": "Change Your Password",
         "body": "<0>Follow this link to change your password.</0> You will be taken a different Zooniverse website, and may be asked to sign in again with your current Zooniverse account.",

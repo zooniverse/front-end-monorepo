@@ -15,6 +15,7 @@ import MaxWidthContent from '@components/MaxWidthContent/MaxWidthContent'
 
 import SettingsHeading from './components/SettingsHeading/SettingsHeading'
 import AccountNameForm from './components/AccountNameForm/AccountNameForm'
+import AccountCancellationForm from './components/AccountCancellationForm/AccountCancellationForm'
 import AccountPasswordForm from './components/AccountPasswordForm/AccountPasswordForm'
 
 function AccountSettings ({
@@ -62,6 +63,10 @@ function AccountSettings ({
           />
 
           <AccountPasswordForm
+            style={{ marginBottom: '30px' }}
+          />
+
+          <AccountCancellationForm
             style={{ marginBottom: '30px' }}
           />
           
