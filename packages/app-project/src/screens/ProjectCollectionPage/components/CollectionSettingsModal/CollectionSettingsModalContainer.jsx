@@ -43,9 +43,7 @@ function CollectionSettingsModalContainer({
     data: collaboratorUsers,
     error: collaboratorUsersError,
     isLoading: isLoadingCollaboratorUsers
-  } = usePanoptesUsers({
-    id: collaboratorUserIds.join(',')
-  })
+  } = usePanoptesUsers(active ? { id: collaboratorUserIds.join(',') } : null)
   const {
     addCollectionRoles,
     removeCollectionRole,
