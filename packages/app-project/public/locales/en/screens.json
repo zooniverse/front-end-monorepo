@@ -121,6 +121,7 @@
     },
     "CollectionSettingsModal": {
       "addCollaborators": "Add collaborators",
+      "addCollaboratorError": "Error adding user.",
       "addingCollaborators": "Adding collaborators...",
       "collaborators": "Collaborators",
       "collaboratorMenu": "Options for {{name}}",
