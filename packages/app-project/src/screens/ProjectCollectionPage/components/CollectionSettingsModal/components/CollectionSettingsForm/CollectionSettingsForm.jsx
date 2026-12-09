@@ -122,7 +122,7 @@ function CollectionSettingsForm({
 
   return (
     <ThemeContext.Extend value={formTheme}>
-      <Box as='form' flex={false} gap='medium' onSubmit={handleSubmit}>
+      <Box as='form' flex={false} gap='small' onSubmit={handleSubmit}>
         <Box gap='xsmall'>
           <FormField
             htmlFor='collection-settings-name'
