@@ -58,9 +58,12 @@ function AccountSettings ({
 
           <AccountNameForm
             authUser={authUser}
+            style={{ marginBottom: '30px' }}
           />
 
-          <AccountPasswordForm />
+          <AccountPasswordForm
+            style={{ marginBottom: '30px' }}
+          />
           
         </MaxWidthContent>
       </StyledGrid>

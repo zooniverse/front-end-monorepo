@@ -1,8 +1,17 @@
 import { Anchor, Form, Paragraph } from 'grommet'
 import { Trans, useTranslation } from 'react-i18next'
 import { config } from '@zooniverse/panoptes-js'
+import styled from 'styled-components'
 
 import BigLabel from '../BigLabel/BigLabel'
+
+const StyledParagraph = styled(Paragraph)`
+  font-size: 1rem;
+  color: ${props => props.theme.dark
+    ? props.theme.global.colors['neutral-6']
+    : props.theme.global.colors['dark-4']
+  };
+`
 
 function AccountPasswordForm ({
   ...rest
@@ -23,13 +32,13 @@ function AccountPasswordForm ({
       <BigLabel as="h2">
         {t('Settings.AccountSettings.changePassword.title')}
       </BigLabel>
-      <Paragraph>
+      <StyledParagraph>
         <Trans
           i18nKey={t('Settings.AccountSettings.changePassword.body')}
           t={t}
           components={[<Anchor key='change-password-link' href={panoptesProfilePageUrl} />]}
         />
-      </Paragraph>
+      </StyledParagraph>
     </Form>
   )
 }
