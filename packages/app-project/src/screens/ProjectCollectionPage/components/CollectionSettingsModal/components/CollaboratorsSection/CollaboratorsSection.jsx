@@ -16,7 +16,7 @@ import CollaboratorRow from './components/CollaboratorRow'
 import CollaboratorSearchInput from './components/CollaboratorSearchInput'
 import SectionLabel from '../SectionLabel'
 
-const COLLABORATORS_PAGE_SIZE = 10
+const COLLABORATORS_PAGE_SIZE = 5
 
 const searchFieldTheme = {
   global: {
