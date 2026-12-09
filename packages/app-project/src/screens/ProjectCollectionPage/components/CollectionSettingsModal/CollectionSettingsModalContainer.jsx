@@ -84,6 +84,10 @@ function CollectionSettingsModalContainer({
     setCollaboratorError(null)
   }, [collection?.id])
 
+  useEffect(function clearCollaboratorErrorWhenClosed() {
+    if (!active && collaboratorError) setCollaboratorError(null)
+  }, [active, collaboratorError])
+
   function handleClose() {
     if (loading || isCollaboratorMutating) return
     setError(null)
