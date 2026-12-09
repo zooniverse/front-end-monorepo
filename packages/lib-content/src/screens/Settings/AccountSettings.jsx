@@ -59,15 +59,15 @@ function AccountSettings ({
 
           <AccountNameForm
             authUser={authUser}
-            style={{ marginBottom: '30px' }}
+            style={{ marginBottom: '20px' }}
           />
 
           <AccountPasswordForm
-            style={{ marginBottom: '30px' }}
+            style={{ marginBottom: '10px' }}
           />
 
           <AccountCancellationForm
-            style={{ marginBottom: '30px' }}
+            style={{ marginBottom: '10px' }}
           />
           
         </MaxWidthContent>
