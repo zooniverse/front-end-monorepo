@@ -24,7 +24,7 @@ const formTheme = {
 
 const DeleteButton = styled(Button)`
   color: ${props => props.theme.global.colors[props.theme.dark ? 'accent-4' : 'neutral-4']};
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: normal;
   text-transform: uppercase;
 `
@@ -38,7 +38,7 @@ const ActionButtons = styled(Box)`
 const ActionButton = styled(Button)`
   border: 1px solid ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
   border-radius: 4px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: normal;
   min-height: 40px;
   padding: 6px 12px;
@@ -168,7 +168,7 @@ function CollectionSettingsForm({
                 <Text
                   color={{ dark: 'neutral-6', light: 'dark-5' }}
                   margin={{ left: 'xsmall' }}
-                  size='12px'
+                  size='0.75rem'
                   weight={300}
                 >
                   {t(`Collection.CollectionSettingsModal.optional`)}

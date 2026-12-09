@@ -48,7 +48,7 @@ function CollaboratorsSection({ collaborators, onRemoveCollaborator, onRoleChang
         <RoleTip
           description={t('Collection.roles.collaboratorDescription')}
         >
-          <Text size='12px'>{t('Collection.roles.collaborator')}</Text>
+          <Text size='0.75rem'>{t('Collection.roles.collaborator')}</Text>
         </RoleTip>
       ),
       value: 'collaborator'
@@ -83,7 +83,7 @@ function CollaboratorsSection({ collaborators, onRemoveCollaborator, onRoleChang
       <FormField
         htmlFor='collection-settings-search'
         label={(
-          <Text color={{ dark: 'neutral-6', light: 'dark-5' }} size='12px'>
+          <Text color={{ dark: 'neutral-6', light: 'dark-5' }} size='0.75rem'>
             {t(`Collection.CollectionSettingsModal.searchUsers`)}
           </Text>
         )}
@@ -113,8 +113,8 @@ function CollaboratorsSection({ collaborators, onRemoveCollaborator, onRoleChang
               wrap
             >
               <Box align='start' basis='100px' direction='column' flex={{ grow: 1, shrink: 1 }} gap='xxsmall' justify='start'>
-                <Text color={{ dark: 'white', light: 'black' }} size='12px'>{collaborator.display_name}</Text>
-                <Text color={{ dark: 'light-5', light: 'dark-4' }} size='12px'>@{collaborator.login}</Text>
+                <Text color={{ dark: 'white', light: 'black' }} size='0.75rem'>{collaborator.display_name}</Text>
+                <Text color={{ dark: 'light-5', light: 'dark-4' }} size='0.75rem'>@{collaborator.login}</Text>
               </Box>
               <Box align='center' direction='row' flex={false} gap='15px' justify='end' wrap>
                 <ThemeContext.Extend value={radioTheme}>
