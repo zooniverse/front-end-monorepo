@@ -1,10 +1,14 @@
 const ROLES = ['owner', 'collaborator', 'contributor', 'viewer']
 
+export function getHighestCollectionRole(roles) {
+  return ROLES.find(name => roles?.includes(name)) ?? null
+}
+
 function getCollectionRole(collectionRoles, userId) {
   if (!userId) return null
 
   const userRole = collectionRoles?.find(role => role.links?.owner?.id === userId)
-  return ROLES.find(name => userRole?.roles?.includes(name)) ?? null
+  return getHighestCollectionRole(userRole?.roles)
 }
 
 export default getCollectionRole

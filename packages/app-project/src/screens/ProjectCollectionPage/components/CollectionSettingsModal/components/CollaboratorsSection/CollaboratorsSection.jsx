@@ -10,10 +10,13 @@ import { useState } from 'react'
 import { useTranslation } from 'next-i18next/pages'
 
 import usePanoptesUsers from '@hooks/usePanoptesUsers'
+import Pagination from '@shared/components/Pagination'
 
 import CollaboratorRow from './components/CollaboratorRow'
 import CollaboratorSearchInput from './components/CollaboratorSearchInput'
 import SectionLabel from '../SectionLabel'
+
+const COLLABORATORS_PAGE_SIZE = 10
 
 const searchFieldTheme = {
   global: {
@@ -35,11 +38,16 @@ function CollaboratorsSection({
   onRoleChange
 }) {
   const { t } = useTranslation('screens')
+  const [page, setPage] = useState(1)
   const [searchText, setSearchText] = useState('')
   const [selectedUsers, setSelectedUsers] = useState([])
   const { data: users, error: searchError, isLoading: isSearching } = usePanoptesUsers({ search: searchText })
   const selectedUserIds = new Set(selectedUsers.map(user => user.id))
   const searchResults = (users || []).filter(user => !selectedUserIds.has(user.id))
+  const pageCount = Math.max(1, Math.ceil(collaborators.length / COLLABORATORS_PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const pageStart = (currentPage - 1) * COLLABORATORS_PAGE_SIZE
+  const visibleCollaborators = collaborators.slice(pageStart, pageStart + COLLABORATORS_PAGE_SIZE)
 
   function handleSearch(search) {
     setSearchText(search)
@@ -59,9 +67,9 @@ function CollaboratorsSection({
   }
 
   async function handleAdd() {
-    const success = await onAddCollaborators?.(selectedUsers)
-    if (success) {
-      setSelectedUsers([])
+    const addedUserIds = await onAddCollaborators?.(selectedUsers)
+    if (addedUserIds?.length) {
+      setSelectedUsers(previous => previous.filter(user => !addedUserIds.includes(user.id)))
     }
   }
 
@@ -139,7 +147,7 @@ function CollaboratorsSection({
           pad={{ horizontal: '10px', vertical: '15px' }}
           round='4px'
         >
-          {collaborators.map(collaborator => (
+          {visibleCollaborators.map(collaborator => (
             <CollaboratorRow
               key={collaborator.id}
               collaborator={collaborator}
@@ -149,6 +157,9 @@ function CollaboratorsSection({
             />
           ))}
         </Box>
+      )}
+      {pageCount > 1 && (
+        <Pagination page={currentPage} pageCount={pageCount} setPage={setPage} />
       )}
     </Box>
   )
