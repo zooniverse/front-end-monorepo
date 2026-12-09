@@ -82,7 +82,7 @@ export default function useCollectionRoleMutations({ collectionId }) {
   }
 
   async function revalidateCollectionRoles() {
-    await mutate(key => key?.collectionId === collectionId)
+    await mutate({ collectionId, token })
   }
 
   return {
