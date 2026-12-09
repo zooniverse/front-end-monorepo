@@ -1,8 +1,15 @@
+import { Box } from 'grommet'
+
 import SelectedUserPill from './SelectedUserPill'
 
 export default {
   title: 'Project App / Screens / Project Collection / CollectionSettingsModal / SelectedUserPill',
-  component: SelectedUserPill
+  component: SelectedUserPill,
+  decorators: [(Story) => (
+    <Box align='start' pad='medium' width={{ max: '400px' }}>
+      <Story />
+    </Box>
+  )]
 }
 
 export const Default = {
