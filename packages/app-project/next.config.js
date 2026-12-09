@@ -94,6 +94,16 @@ const nextConfig = {
         source: '/:owner/:project/about',
         destination: '/:owner/:project/about/research',
         permanent: true
+      },
+      {
+        source: '/:owner/:project/collections/:login/:collectionName/settings',
+        destination: '/:owner/:project/collections/:login/:collectionName?settings=true',
+        permanent: false
+      },
+      {
+        source: '/:owner/:project/collections/:login/:collectionName/collaborators',
+        destination: '/:owner/:project/collections/:login/:collectionName?settings=true',
+        permanent: false
       }
     ]
   },
