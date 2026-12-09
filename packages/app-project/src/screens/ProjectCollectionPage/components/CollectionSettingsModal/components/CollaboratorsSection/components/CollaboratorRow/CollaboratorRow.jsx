@@ -42,6 +42,13 @@ function CollaboratorRow({
   onRoleChange
 }) {
   const { t } = useTranslation('screens')
+
+  function handleRemove() {
+    if (window.confirm(t('Collection.CollectionSettingsModal.confirmRemoveCollaborator'))) {
+      onRemoveCollaborator?.(collaborator.id)
+    }
+  }
+
   const roleOptions = [
     {
       label: (
@@ -104,7 +111,7 @@ function CollaboratorRow({
           dropProps={{ align: { top: 'bottom', right: 'right' } }}
           items={[{
             label: t('Collection.CollectionSettingsModal.removeCollaborator'),
-            onClick: () => onRemoveCollaborator?.(collaborator.id)
+            onClick: handleRemove
           }]}
         />
       </Box>
