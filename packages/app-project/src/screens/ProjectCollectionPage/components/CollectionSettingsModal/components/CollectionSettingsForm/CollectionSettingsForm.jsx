@@ -28,28 +28,20 @@ const DeleteButton = styled(Button)`
   text-transform: uppercase;
 `
 
-const ActionButtons = styled(Box)`
-  display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-`
-
-const ActionButton = styled(Button)`
+const SaveButton = styled(Button)`
+  background: ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
   border: 1px solid ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
   border-radius: 4px;
+  color: ${props => props.theme.global.colors[props.theme.dark ? 'black' : 'white']};
   font-size: 1rem;
   font-weight: normal;
   min-height: 40px;
   padding: 6px 12px;
+  width: 100%;
 
   &:disabled {
     opacity: 0.4;
   }
-`
-
-const DoneButton = styled(ActionButton)`
-  background: ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
-  color: ${props => props.theme.global.colors[props.theme.dark ? 'black' : 'white']};
 `
 
 const UrlPreview = styled.code`
@@ -241,14 +233,12 @@ function CollectionSettingsForm({
               {t(`Collection.CollectionSettingsModal.${error}`)}
             </Text>
           )}
-          <ActionButtons>
-            <DoneButton
-              disabled={!onSubmit || loading}
-              label={t(`Collection.CollectionSettingsModal.done`)}
-              primary
-              type='submit'
-            />
-          </ActionButtons>
+          <SaveButton
+            disabled={!onSubmit || loading}
+            label={t(`Collection.CollectionSettingsModal.save`)}
+            primary
+            type='submit'
+          />
         </Box>
       </Box>
     </ThemeContext.Extend>
