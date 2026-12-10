@@ -11,7 +11,7 @@ import './registerProjections'
 const DEFAULT_WMS_FORMAT = 'image/png'
 
 // Sun position in degrees: azimuth clockwise from the top of the map, elevation above the horizon.
-const DEFAULT_LIGHTING = { azimuth: 315, elevation: 45 }
+export const DEFAULT_LIGHTING = { azimuth: 315, elevation: 45, exaggeration: 1 }
 
 // Values below this are an elevation model's fill for cells without data.
 const NO_DATA_CEILING = -1000
@@ -22,9 +22,9 @@ function radians (degrees) {
 
 // Shaded relief from band 1, lit by DEFAULT_LIGHTING: the sun position gdaldem hillshade uses by default.
 export function hillshadeStyle () {
-  const pixelSpan = ['*', 2, ['resolution']]
-  const dzdx = ['/', ['-', ['band', 1, 1, 0], ['band', 1, -1, 0]], pixelSpan]
-  const dzdy = ['/', ['-', ['band', 1, 0, 1], ['band', 1, 0, -1]], pixelSpan]
+  const run = ['/', ['*', 2, ['resolution']], ['var', 'exaggeration']]
+  const dzdx = ['/', ['-', ['band', 1, 1, 0], ['band', 1, -1, 0]], run]
+  const dzdy = ['/', ['-', ['band', 1, 0, 1], ['band', 1, 0, -1]], run]
   const slope = ['atan', ['sqrt', ['+', ['^', dzdx, 2], ['^', dzdy, 2]]]]
   const aspect = ['clamp', ['atan', ['-', 0, dzdx], dzdy], -Math.PI, Math.PI]
   const sunElevation = radians(['var', 'elevation'])

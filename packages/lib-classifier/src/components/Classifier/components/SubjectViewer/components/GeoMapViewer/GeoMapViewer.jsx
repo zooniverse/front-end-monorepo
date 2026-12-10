@@ -20,6 +20,7 @@ import UnitSelect from './components/UnitSelect'
 import ZoomInButton from './components/ZoomInButton'
 import ZoomOutButton from './components/ZoomOutButton'
 import { geoJSONOptions, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
+import { DEFAULT_LIGHTING } from './helpers/createTileLayer'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
@@ -77,6 +78,7 @@ const EMPTY_OVERLAY_LAYERS = []
 function GeoMapViewer({
   geoDrawingTask,
   geoJSON = undefined,
+  lighting = undefined,
   onFeaturesChange = undefined,
   onMapExtentChange = undefined,
   onMapReady = undefined,
@@ -177,6 +179,11 @@ function GeoMapViewer({
   useEffect(() => {
     overlays.forEach((overlayLayer, index) => overlayLayer.setVisible(overlayVisibility[index] !== false))
   }, [overlays, overlayVisibility])
+
+  const drawnLighting = useMemo(() => ({ ...DEFAULT_LIGHTING, ...lighting }), [lighting])
+  useEffect(() => {
+    if (baseLayer?.get('hillshade')) baseLayer.updateStyleVariables(drawnLighting)
+  }, [baseLayer, drawnLighting])
 
   const handleOverlayToggle = useCallback((index, visible) => {
     setOverlayVisibility((current) => {
@@ -342,6 +349,7 @@ GeoMapViewer.propTypes = {
     type: string.isRequired
   }),
   geoJSON: shape({}),
+  lighting: shape({ azimuth: number, elevation: number, exaggeration: number }),
   onFeaturesChange: func,
   onMapExtentChange: func,
   onMapReady: func,
