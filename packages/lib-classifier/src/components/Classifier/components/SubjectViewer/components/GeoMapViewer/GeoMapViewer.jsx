@@ -24,6 +24,7 @@ import { DEFAULT_LIGHTING } from './helpers/createTileLayer'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
+import resolveViewConfig, { CODE_VIEW_DEFAULTS } from './helpers/resolveViewConfig'
 
 import useMapCursor from './hooks/useMapCursor'
 import useMapInteractions from './hooks/useMapInteractions'
@@ -76,6 +77,7 @@ const EMPTY_TILE_LAYERS = []
 const EMPTY_OVERLAY_LAYERS = []
 
 function GeoMapViewer({
+  controls = undefined,
   geoDrawingTask,
   geoJSON = undefined,
   lighting = undefined,
@@ -84,8 +86,8 @@ function GeoMapViewer({
   onMapReady = undefined,
   onSelectedFeatureChange = undefined,
   overlayLayers = EMPTY_OVERLAY_LAYERS,
-  projection = undefined,
-  tileLayers = EMPTY_TILE_LAYERS
+  tileLayers = EMPTY_TILE_LAYERS,
+  viewConfig = undefined
 }) {
   const [isMeasureModeActive, setIsMeasureModeActive] = useState(false)
   const [selectedUnit, setSelectedUnit] = useState('meters')
@@ -118,7 +120,17 @@ function GeoMapViewer({
   // Sparse boolean[] keyed by overlay index; undefined means visible.
   const [overlayVisibility, setOverlayVisibility] = useState([])
 
-  const { map, source, layer, scaleLine, overlays, baseLayer } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex, projection)
+  // Both controls show unless the workflow turns one off.
+  const showUnits = controls?.units !== false
+  const showCoordinateSearch = controls?.coordinateSearch !== false
+
+  // View settings inherit: default < workflow < subject.
+  const subjectBbox = geoJSON?.bbox
+  const resolvedView = useMemo(() => (
+    resolveViewConfig(CODE_VIEW_DEFAULTS, viewConfig, { bbox: subjectBbox })
+  ), [viewConfig, subjectBbox])
+
+  const { map, source, layer, scaleLine, overlays, baseLayer } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex, resolvedView.projection)
   const { atMaxZoom, atMinZoom } = useZoomLimits(map)
   const tileLoadStatus = useTileLoadStatus(baseLayer)
 
@@ -219,9 +231,9 @@ function GeoMapViewer({
   const geoDrawingTaskRef = useRef(geoDrawingTask)
   geoDrawingTaskRef.current = geoDrawingTask
   useEffect(() => {
-    const subjectExtent = loadGeoJSON({ map, source, select, measure, data: geoJSON, autoSelect })
+    const subjectExtent = loadGeoJSON({ map, source, select, measure, data: geoJSON, autoSelect, viewConfig: resolvedView })
     if (subjectExtent) geoDrawingTaskRef.current?.updateMapContext?.({ subjectExtent })
-  }, [map, source, select, measure, geoJSON, autoSelect])
+  }, [map, source, select, measure, geoJSON, autoSelect, resolvedView])
 
   useEffect(() => {
     if (!source || !onFeaturesChange) return undefined
@@ -265,15 +277,18 @@ function GeoMapViewer({
   }, [map, onMapExtentChange])
 
   const handleRecenter = useCallback(() => {
-    if (!map || !source || source.getFeatures().length === 0) return
-    fitViewToExtent(map, map.get('subjectExtent') || source.getExtent(), ZOOM_ANIMATION_DURATION_MS)
-  }, [map, source])
+    if (!map || !source) return
+    const extent = map.get('subjectExtent') || (source.getFeatures().length > 0 ? source.getExtent() : null)
+    if (!extent) return
+    map.getView().setRotation(((resolvedView.rotation ?? 0) * Math.PI) / 180)
+    fitViewToExtent(map, extent, ZOOM_ANIMATION_DURATION_MS, resolvedView.zoom)
+  }, [map, source, resolvedView])
 
   const handleReset = useCallback(() => {
     if (!map || !source || !geoJSON) return
     setIsMeasureModeActive(false)
-    loadGeoJSON({ map, source, select, measure, data: geoJSON, autoSelect })
-  }, [map, source, select, measure, geoJSON, autoSelect])
+    loadGeoJSON({ map, source, select, measure, data: geoJSON, autoSelect, viewConfig: resolvedView })
+  }, [map, source, select, measure, geoJSON, autoSelect, resolvedView])
 
   const handleZoom = useCallback((delta) => {
     if (!map) return
@@ -335,15 +350,18 @@ function GeoMapViewer({
         loading={tileLoadStatus.loading}
         onRetry={tileLoadStatus.retry}
       />
-      <Box direction='row' align='center' gap='small' margin={{ top: 'xsmall' }}>
-        <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />
-        <CoordinateInput onGoSubmit={handleCoordinateGo} />
-      </Box>
+      {(showUnits || showCoordinateSearch) && (
+        <Box direction='row' align='center' gap='small' margin={{ top: 'xsmall' }}>
+          {showUnits && <UnitSelect value={selectedUnit} onChange={setSelectedUnit} />}
+          {showCoordinateSearch && <CoordinateInput onGoSubmit={handleCoordinateGo} />}
+        </Box>
+      )}
     </StyledBox>
   )
 }
 
 GeoMapViewer.propTypes = {
+  controls: shape({ coordinateSearch: bool, units: bool }),
   geoDrawingTask: shape({
     tools: arrayOf(shape({ type: string.isRequired, label: string, color: string })),
     type: string.isRequired
@@ -365,7 +383,6 @@ GeoMapViewer.propTypes = {
       fill: shape({ color: string })
     })
   })),
-  projection: string,
   tileLayers: arrayOf(shape({
     type: string.isRequired,
     label: string,
@@ -376,7 +393,15 @@ GeoMapViewer.propTypes = {
     projection: string,
     hillshade: bool,
     default: bool
-  }))
+  })),
+  viewConfig: shape({
+    bbox: arrayOf(number),
+    maxZoom: number,
+    minZoom: number,
+    projection: string,
+    rotation: number,
+    zoom: number
+  })
 }
 
 export default observer(GeoMapViewer)
