@@ -53,29 +53,35 @@ export function createExtentMaskLayer(extent) {
 }
 
 // OL only accepts an extent constraint at View construction, so constraining swaps the view.
-function createConstrainedView(map, extent) {
+function createConstrainedView(map, extent, { minZoom, zoom } = {}) {
   const view = map.getView()
   const size = map.getSize()
   const constrained = new View({
     center: view.getCenter(),
     zoom: view.getZoom(),
     projection: view.getProjection(),
+    maxZoom: view.getMaxZoom(),
+    rotation: view.getRotation(),
+    constrainRotation: false,
     extent,
     constrainOnlyCenter: true
   })
-  if (size) {
+  if (minZoom !== undefined) {
+    constrained.setMinZoom(minZoom)
+  } else if (size) {
     const fitResolution = Math.max(getWidth(extent) / size[0], getHeight(extent) / size[1])
-    constrained.setMinZoom(constrained.getZoomForResolution(fitResolution))
+    // A set opening zoom may sit further out than the fitted minimum.
+    constrained.setMinZoom(Math.min(constrained.getZoomForResolution(fitResolution), zoom ?? Infinity))
   }
   return constrained
 }
 
-export default function constrainMapToExtent(map, extent) {
+export default function constrainMapToExtent(map, extent, viewConfig) {
   // A lone point subject with no bbox has a zero-area extent; skip constraining.
   if (!map || !extent || getWidth(extent) <= 0 || getHeight(extent) <= 0) return
 
   map.set('subjectExtent', extent)
-  map.setView(createConstrainedView(map, padExtent(extent)))
+  map.setView(createConstrainedView(map, padExtent(extent), viewConfig))
 
   const layers = map.getLayers()
   const previousMask = layers.getArray().find(layer => layer.get('extentMask'))
