@@ -629,7 +629,14 @@
   },
   "Settings": {
     "AccountSettings": {
-      "title": "Account"
+      "title": "Account",
+      "changePassword": {
+        "title": "Change Your Password",
+        "body": "<0>Follow this link to change your password.</0> You will be taken a different Zooniverse website, and may be asked to sign in again with your current Zooniverse account.",
+        "currentPassword": "Current Password",
+        "newPassword": "New Password",
+        "confirmNewPassword": "Confirm New Password"
+      }
     },
     "EmailSettings": {
       "title": "Email",

@@ -15,6 +15,7 @@ import MaxWidthContent from '@components/MaxWidthContent/MaxWidthContent'
 
 import SettingsHeading from './components/SettingsHeading/SettingsHeading'
 import AccountNameForm from './components/AccountNameForm/AccountNameForm'
+import AccountPasswordForm from './components/AccountPasswordForm/AccountPasswordForm'
 
 function AccountSettings ({
   authUser
@@ -52,14 +53,16 @@ function AccountSettings ({
           />
         </Box>
 
-        <MaxWidthContent
-          className='Account-Settings-Page'
-          color={{ light: 'black', dark: 'white' }}
-        >
+        <MaxWidthContent className='Account-Settings-Page'>
           <SettingsHeading section='AccountSettings' />
 
           <AccountNameForm
             authUser={authUser}
+            style={{ marginBottom: '30px' }}
+          />
+
+          <AccountPasswordForm
+            style={{ marginBottom: '30px' }}
           />
           
         </MaxWidthContent>
