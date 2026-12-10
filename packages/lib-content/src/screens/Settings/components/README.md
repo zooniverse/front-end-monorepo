@@ -60,6 +60,24 @@ _Form component._ A div that combines the form's Submit button, "busy" indicator
 
 Not in the original Figma design (2026), so please feel free to revise this component's design if necessary.
 
+## Loading Placeholder
+
+Used in: Project Preferences Form.
+
+_UI/styling component._ This is a semi-transparent "blocking" div that sits on top of another component (namely, the ProjectPreferencesForm's list of items) to indicate non-interaction during a "processing" or "busy" state.
+
+## Pagination
+
+Used in: Project Preferences Form.
+
+_Form component._ Pagination for pages!
+
+## Project Preferences Form
+
+Used in: Email Settings page.
+
+_Form._ This _paginated_ form allows users to view and edit their _individual_ Project email subscriptions (on/off).
+
 ## Settings Heading
 
 Used in: all User Settings pages. (Account, Profile, Email)

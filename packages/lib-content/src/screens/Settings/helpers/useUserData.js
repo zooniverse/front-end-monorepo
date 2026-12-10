@@ -1,5 +1,5 @@
 /*
-useUserData() is a hook for _fetching_ Panoptes user data.
+useUserData() is a hook for _fetching_ Panoptes User data.
 
 Input:
 - An Object containing:
