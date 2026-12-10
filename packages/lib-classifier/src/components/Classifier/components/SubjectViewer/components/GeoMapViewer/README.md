@@ -120,6 +120,7 @@ Workflows using GeoMapViewer typically include a [`geoDrawing`](../../../../../.
 - `params` (object): WMS request parameters; `LAYERS` is required for `wms` layers, `FORMAT` defaults to `image/png`
 - `attributions` (string): attribution text for the layer source
 - `projection` (string): source projection for `wms` and `xyz` layers
+- `hillshade` (boolean): for a `cog` layer whose file holds elevation in meters, draws shaded relief from the elevation instead of showing the file as a picture
 - `default` (boolean): marks the initially visible layer; otherwise the first layer is shown
 
 #### Map Projection
