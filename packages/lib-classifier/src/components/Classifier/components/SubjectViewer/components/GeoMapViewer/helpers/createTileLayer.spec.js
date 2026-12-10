@@ -4,7 +4,7 @@ import OSM from 'ol/source/OSM'
 import GeoTIFF from 'ol/source/GeoTIFF'
 import TileWMS from 'ol/source/TileWMS'
 import XYZ from 'ol/source/XYZ'
-import createTileLayer from './createTileLayer'
+import createTileLayer, { hillshadeStyle } from './createTileLayer'
 import loadTileWithTimeout from './loadTileWithTimeout'
 
 describe('helpers > createTileLayer', function () {
@@ -128,6 +128,43 @@ describe('helpers > createTileLayer', function () {
       projection: 'EPSG:26915'
     })
     expect(layer).to.be.instanceOf(WebGLTileLayer)
+  })
+
+  describe('with a hillshade cog', function () {
+    const descriptor = { type: 'cog', url: 'https://example.com/elevation/dem.tif', hillshade: true }
+
+    it('builds a WebGL tile layer marked as hillshade', function () {
+      const layer = createTileLayer(descriptor)
+      expect(layer).to.be.instanceOf(WebGLTileLayer)
+      expect(layer.getSource()).to.be.instanceOf(GeoTIFF)
+      expect(layer.get('hillshade')).to.equal(true)
+    })
+
+    it('reads the elevation values as they are stored', function () {
+      const plain = createTileLayer({ type: 'cog', url: 'https://example.com/imagery/cog.tif' })
+      expect(plain.getSource().normalize_).to.equal(true)
+      expect(createTileLayer(descriptor).getSource().normalize_).to.equal(false)
+    })
+
+    it('shades the elevation into gray, leaving cells without data clear', function () {
+      const { color } = hillshadeStyle()
+      const [operator, noData, clear, shaded] = color
+      expect(operator).to.equal('case')
+      expect(noData[0]).to.equal('<')
+      expect(clear).to.deep.equal(['color', 0, 0, 0, 0])
+      expect(shaded[1]).to.equal(shaded[2])
+      expect(shaded[2]).to.equal(shaded[3])
+      expect(shaded[4]).to.equal(1)
+    })
+
+    it('lights the terrain from the northwest by default', function () {
+      expect(hillshadeStyle().variables).to.deep.equal({ azimuth: 315, elevation: 45 })
+    })
+
+    it('leaves a cog without hillshade as a picture', function () {
+      const layer = createTileLayer({ type: 'cog', url: 'https://example.com/imagery/cog.tif' })
+      expect(layer.get('hillshade')).to.not.equal(true)
+    })
   })
 
   it('passes attributions through to the source', function () {
