@@ -2,7 +2,7 @@ import PointerInteraction from 'ol/interaction/Pointer'
 import { isPixelNearDragHandle } from '@plugins/tasks/experimental/geoDrawing/features/models/Point/dragHandle'
 import asMSTFeature from './asMSTFeature'
 import getPixelDistance from './getPixelDistance'
-import { isPixelNearPointCenter, POINT_CENTER_HIT_RADIUS_PIXELS, getFeaturePixelsAcrossWorldCopies } from './hitTesting'
+import { isPixelNearPointCenter, POINT_CENTER_HIT_RADIUS_PIXELS, getFeaturePixelsAcrossWorldCopies, getWorldWidth } from './hitTesting'
 
 function shouldStartDragHandleInteraction({
   pixel,
@@ -126,8 +126,7 @@ function createModifyUncertaintyInteraction({
     const centerCoordinates = state.draggedFeature.getGeometry().getCoordinates()
 
     // Wrap drag X to nearest world copy of the center so cross-dateline radii stay short.
-    const extent = map.getView().getProjection().getExtent()
-    const worldWidth = extent ? extent[2] - extent[0] : 0
+    const worldWidth = getWorldWidth(map.getView().getProjection())
     let dragX = coordinate[0]
     if (worldWidth > 0) {
       const rawDelta = coordinate[0] - centerCoordinates[0]

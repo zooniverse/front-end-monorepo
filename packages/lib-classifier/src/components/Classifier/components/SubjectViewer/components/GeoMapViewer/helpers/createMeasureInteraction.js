@@ -32,8 +32,8 @@ const drawStyle = new Style({
   })
 })
 
-function formatLength(line, unit = 'meters') {
-  const meters = getLength(line)
+export function formatLength(line, unit, projection) {
+  const meters = getLength(line, { projection })
   const { factor, label } = UNIT_CONVERSIONS[unit] ?? UNIT_CONVERSIONS.meters
   const value = Math.round(meters * factor * 100) / 100
   return `${value.toLocaleString()} ${label}`
@@ -223,7 +223,7 @@ function createMeasureInteraction({ map, messages = {} }) {
         return
       }
 
-      state.measureTooltipElement.innerHTML = formatLength(geometry, state.unit)
+      state.measureTooltipElement.innerHTML = formatLength(geometry, state.unit, map.getView().getProjection())
       state.measureTooltipElement.classList.remove('hidden')
       state.measureTooltip.setPosition(geometry.getLastCoordinate())
     })
@@ -282,7 +282,7 @@ function createMeasureInteraction({ map, messages = {} }) {
       state.unit = unit
       state.staticTooltipEntries.forEach(function updateStaticTooltip({ element, geometry }) {
         if (element && geometry) {
-          element.innerHTML = formatLength(geometry, unit)
+          element.innerHTML = formatLength(geometry, unit, map.getView().getProjection())
         }
       })
     }

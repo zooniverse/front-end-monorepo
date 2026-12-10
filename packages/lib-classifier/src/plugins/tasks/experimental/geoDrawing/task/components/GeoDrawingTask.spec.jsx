@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { Grommet } from 'grommet'
 import zooTheme from '@zooniverse/grommet-theme'
-import { fromLonLat } from 'ol/proj'
+import { fromLonLat, transform } from 'ol/proj'
+
+import '@viewers/components/GeoMapViewer/helpers/registerProjections'
 
 import GeoDrawingTask from './GeoDrawingTask'
 import GeoDrawingTaskModel from '../models/GeoDrawingTask'
@@ -142,6 +144,21 @@ describe('Component > GeoDrawingTask', function () {
       const second = screen.getByText(/Longitude:/).textContent
       expect(first).to.not.equal(second)
       expect(second).to.equal('Longitude: -91.95045°')
+    })
+
+    it('shows longitude and latitude when the map is drawn in a polar projection', function () {
+      const lonLat = [162.5, -77.6]
+      const task = buildPointTaskAt(lonLat)
+      task.updateMapContext({ viewProjection: 'EPSG:3031' })
+      task.setActiveOlFeature({
+        get: () => null,
+        getGeometry: () => ({ getCoordinates: () => transform(lonLat, 'EPSG:4326', 'EPSG:3031') }),
+        on: () => {},
+        un: () => {}
+      })
+      renderTask(task)
+      expect(screen.getByText('Longitude: 162.50000°')).to.exist
+      expect(screen.getByText('Latitude: -77.60000°')).to.exist
     })
 
     it('shows a coordinate of exactly zero as zero', function () {

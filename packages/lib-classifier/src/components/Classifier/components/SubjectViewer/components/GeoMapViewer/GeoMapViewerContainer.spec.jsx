@@ -71,6 +71,19 @@ describe('Component > GeoMapViewerContainer > storeMapper', function () {
     expect(result.tileLayers).to.deep.equal([])
   })
 
+  it('forwards projection from a real WorkflowConfiguration as the projection prop', function () {
+    const configuration = WorkflowConfiguration.create({
+      subject_viewer: 'geoMap',
+      subject_viewer_config: { projection: 'EPSG:3031' }
+    })
+    const result = storeMapper(buildStore({ workflows: { active: { configuration } } }))
+    expect(result.projection).to.equal('EPSG:3031')
+  })
+
+  it('leaves projection undefined when the workflow chooses none', function () {
+    expect(storeMapper(buildStore()).projection).to.equal(undefined)
+  })
+
   it('forwards overlay_layers from subject_viewer_config as the overlayLayers prop', function () {
     const overlayLayers = [
       {

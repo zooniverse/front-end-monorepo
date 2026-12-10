@@ -4,17 +4,16 @@ import { isPixelNearDragHandle } from '@plugins/tasks/experimental/geoDrawing/fe
 import asMSTFeature from './asMSTFeature'
 import { clampToSubjectExtent, isWithinSubjectExtent } from './extentConstraint'
 import getPixelDistance from './getPixelDistance'
-import { isPixelNearPointCenter, POINT_CENTER_HIT_RADIUS_PIXELS, getFeaturePixelsAcrossWorldCopies } from './hitTesting'
+import { isPixelNearPointCenter, POINT_CENTER_HIT_RADIUS_PIXELS, getFeaturePixelsAcrossWorldCopies, getWorldWidth } from './hitTesting'
 
 export const MOVE_TO_CLICK_HOLD_DELAY = 250
 
 // Wrap X back into the projection's world extent so cross-dateline drags stay renderable.
 function normalizeCoordinateToWorld(x, projectionCode) {
-  const proj = getProjection(projectionCode)
-  const extent = proj?.getExtent()
-  if (!extent) return x
-  const minX = extent[0]
-  const worldWidth = extent[2] - extent[0]
+  const projection = getProjection(projectionCode)
+  const worldWidth = getWorldWidth(projection)
+  if (!worldWidth) return x
+  const minX = projection.getExtent()[0]
   return ((((x - minX) % worldWidth) + worldWidth) % worldWidth) + minX
 }
 
