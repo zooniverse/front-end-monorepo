@@ -366,6 +366,7 @@ GeoMapViewer.propTypes = {
     attributions: string,
     format: string,
     projection: string,
+    hillshade: bool,
     default: bool
   }))
 }

@@ -168,6 +168,27 @@ export const PolarProjection = {
   },
 }
 
+export const HillshadeBaseLayer = {
+  args: {
+    geoJSON: {
+      type: 'FeatureCollection',
+      bbox: [162.0, -77.76, 162.5, -77.68],
+      features: [],
+    },
+    projection: 'EPSG:3031',
+    tileLayers: [
+      {
+        type: 'cog',
+        label: 'Elevation',
+        url: 'https://pgc-opendata-dems.s3.us-west-2.amazonaws.com/rema/mosaics/v2.0/10m/18_35/18_35_10m_v2.0_dem.tif',
+        hillshade: true,
+        attributions: 'Polar Geospatial Center, REMA'
+      },
+      ...ANTARCTIC_LAYERS
+    ],
+  },
+}
+
 export const WithGeoDrawingLineStringTask = {
   argTypes: {
     min_vertices: {
