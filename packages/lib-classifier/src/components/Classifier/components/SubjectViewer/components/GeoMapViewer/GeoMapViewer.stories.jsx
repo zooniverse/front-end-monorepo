@@ -118,6 +118,56 @@ export const WithGeoDrawingTask = {
   },
 }
 
+const ANTARCTIC_LAYERS = [
+  {
+    type: 'wms',
+    label: 'Landsat mosaic of Antarctica',
+    url: 'https://overlord.pgc.umn.edu/arcgis/services/imagery/ant_pgc_composite_mosaic/MapServer/WMSServer',
+    params: { LAYERS: '0' },
+    format: 'image/jpeg',
+    attributions: 'Polar Geospatial Center'
+  },
+  {
+    type: 'wms',
+    label: 'Blue Marble',
+    url: 'https://gibs.earthdata.nasa.gov/wms/epsg3031/best/wms.cgi',
+    params: { LAYERS: 'BlueMarble_ShadedRelief_Bathymetry' },
+    format: 'image/jpeg',
+    attributions: 'NASA GIBS'
+  }
+]
+
+export const PolarProjection = {
+  args: {
+    geoDrawingTask: GeoDrawingTask.create({
+      taskKey: 'T0',
+      tools: [
+        {
+          type: 'Point',
+          label: 'Lake Bonney',
+          color: '#ff0000',
+        },
+      ],
+      type: 'geoDrawing',
+    }),
+    geoJSON: {
+      type: 'FeatureCollection',
+      bbox: [161.5, -77.9, 163.9, -77.4],
+      features: [
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Point',
+            coordinates: [162.45, -77.72]
+          },
+        },
+      ],
+    },
+    projection: 'EPSG:3031',
+    tileLayers: ANTARCTIC_LAYERS,
+  },
+}
+
 export const WithGeoDrawingLineStringTask = {
   argTypes: {
     min_vertices: {
