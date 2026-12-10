@@ -15,6 +15,11 @@ function CollectionSettingsModal({
       active={active}
       closeFn={onClose}
       headingBackground='transparent'
+      pad={{ 
+        bottom: 'medium', 
+        horizontal: 'small', 
+        top: 'small'
+      }}
       round='8px'
       title={title}
       titleColor={{ dark: 'neutral-6', light: 'black' }}

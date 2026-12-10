@@ -53,7 +53,7 @@ function CollaboratorRow({
     {
       label: (
         <RoleTip description={t('Collection.roles.collaboratorDescription')}>
-          <Text size='12px'>{t('Collection.roles.collaborator')}</Text>
+          <Text size='0.75rem'>{t('Collection.roles.collaborator')}</Text>
         </RoleTip>
       ),
       value: 'collaborator'
@@ -61,7 +61,7 @@ function CollaboratorRow({
     {
       label: (
         <RoleTip description={t('Collection.roles.contributorDescription')}>
-          <Text size='12px'>{t('Collection.roles.contributor')}</Text>
+          <Text size='0.75rem'>{t('Collection.roles.contributor')}</Text>
         </RoleTip>
       ),
       value: 'contributor'
@@ -69,7 +69,7 @@ function CollaboratorRow({
     {
       label: (
         <RoleTip description={t('Collection.roles.viewerDescription')}>
-          <Text size='12px'>{t('Collection.roles.viewer')}</Text>
+          <Text size='0.75rem'>{t('Collection.roles.viewer')}</Text>
         </RoleTip>
       ),
       value: 'viewer'
@@ -87,8 +87,8 @@ function CollaboratorRow({
       wrap
     >
       <Box align='start' basis='100px' direction='column' flex={{ grow: 1, shrink: 1 }} gap='xxsmall' justify='start'>
-        <Text color={{ dark: 'white', light: 'black' }} size='12px'>{collaborator.display_name}</Text>
-        <Text color={{ dark: 'light-5', light: 'dark-4' }} size='12px'>@{collaborator.login}</Text>
+        <Text color={{ dark: 'white', light: 'black' }} size='0.75rem'>{collaborator.display_name}</Text>
+        <Text color={{ dark: 'light-5', light: 'dark-4' }} size='0.75rem'>@{collaborator.login}</Text>
       </Box>
       <Box align='center' direction='row' flex={false} gap='15px' justify='end' wrap>
         <ThemeContext.Extend value={radioTheme}>

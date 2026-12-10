@@ -62,7 +62,7 @@ function CollaboratorSearchInput({
           onSuggestionSelect={event => onSelectUser(event.suggestion.user)}
           plain='full'
           suggestions={suggestions}
-          size='16px'
+          size='1rem'
           type='search'
           value={searchText}
         />
