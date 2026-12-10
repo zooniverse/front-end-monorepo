@@ -125,13 +125,29 @@ Workflows using GeoMapViewer typically include a [`geoDrawing`](../../../../../.
 
 A `hillshade` layer is lit from the northwest, 45 degrees above the horizon, with no exaggeration. The viewer's `lighting` prop (`{ azimuth, elevation, exaggeration }`) replaces any of the three: `azimuth` in degrees clockwise from the top of the map, `elevation` in degrees above the horizon, `exaggeration` as a multiple of the terrain's steepness. Volunteers get no control for it; the Hillshade Base Layer story sets it from Storybook controls.
 
-#### Map Projection
+#### View
 
-`subject_viewer_config.projection` (string) is the projection the map is drawn in. When it is absent the map is drawn in Web Mercator (`EPSG:3857`). The one other supported value is `EPSG:3031` (Antarctic Polar Stereographic), for projects near the South Pole, where Web Mercator cannot draw the map.
+`subject_viewer_config.view` (object) sets how the map opens. Every setting is optional, and anything left out keeps the built in default:
+
+- `bbox` (array): `[west, south, east, north]` in longitude/latitude. The map opens on this box, dims the map outside it, and keeps the volunteer from panning far away from it. A subject GeoJSON with its own `bbox` uses that box instead. Default: the subject's `bbox`, or its features when it has none.
+- `zoom` (number): the zoom level the map opens at, centered on the box. Default: the box is fitted to the map.
+- `minZoom` (number): how far the volunteer can zoom out. Default: the whole box, or `0` when there is no box.
+- `maxZoom` (number): how far the volunteer can zoom in. Default: `28`. When `minZoom` is left to the default with a box, the limit can land up to one zoom level short of `maxZoom`.
+- `rotation` (number): how the map is turned, in degrees clockwise. Default: `0`, north up.
+- `projection` (string): the projection the map is drawn in. Default: Web Mercator (`EPSG:3857`). The one other supported value is `EPSG:3031` (Antarctic Polar Stereographic), for projects near the South Pole, where Web Mercator cannot draw the map.
+
+The Recenter button returns the map to this opening view.
 
 ```javascript
 subject_viewer_config: {
-  projection: 'EPSG:3031',
+  view: {
+    projection: 'EPSG:3031',
+    bbox: [162.0, -77.76, 162.5, -77.68],
+    zoom: 9,
+    minZoom: 5,
+    maxZoom: 15,
+    rotation: 90
+  },
   tile_layers: [
     {
       type: 'wms',
@@ -144,6 +160,22 @@ subject_viewer_config: {
 ```
 
 The projection only changes how the map is drawn. Subject GeoJSON and annotations stay in longitude/latitude (`EPSG:4326`). A `wms` layer is requested in the map projection, so choose base layers whose server offers it.
+
+#### Controls
+
+`subject_viewer_config.controls` (object) turns off controls under the map. Each setting is optional and separate, and a control shows unless its setting is `false`:
+
+- `units` (boolean): the unit choice for the scale line and the measure tool. Turned off, both stay in meters.
+- `coordinateSearch` (boolean): the coordinate search.
+
+```javascript
+subject_viewer_config: {
+  controls: {
+    units: false,
+    coordinateSearch: false
+  }
+}
+```
 
 ### Subject Data
 
