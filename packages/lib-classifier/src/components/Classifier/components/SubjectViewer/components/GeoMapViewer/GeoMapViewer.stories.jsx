@@ -169,7 +169,27 @@ export const PolarProjection = {
 }
 
 export const HillshadeBaseLayer = {
+  argTypes: {
+    azimuth: {
+      name: 'Sun direction',
+      control: { type: 'range', min: 0, max: 360, step: 1 },
+      description: 'Degrees clockwise from the top of the map.'
+    },
+    elevation: {
+      name: 'Sun height',
+      control: { type: 'range', min: 0, max: 90, step: 1 },
+      description: 'Degrees above the horizon.'
+    },
+    exaggeration: {
+      name: 'Relief exaggeration',
+      control: { type: 'range', min: 1, max: 5, step: 0.5 },
+      description: 'How many times steeper the terrain is drawn.'
+    }
+  },
   args: {
+    azimuth: 315,
+    elevation: 45,
+    exaggeration: 1,
     geoJSON: {
       type: 'FeatureCollection',
       bbox: [162.0, -77.76, 162.5, -77.68],
@@ -187,6 +207,9 @@ export const HillshadeBaseLayer = {
       ...ANTARCTIC_LAYERS
     ],
   },
+  render: ({ azimuth, elevation, exaggeration, ...rest }) => (
+    <GeoMapViewer {...rest} lighting={{ azimuth, elevation, exaggeration }} />
+  )
 }
 
 export const WithGeoDrawingLineStringTask = {

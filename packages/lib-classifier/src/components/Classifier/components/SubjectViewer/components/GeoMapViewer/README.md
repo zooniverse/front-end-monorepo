@@ -123,6 +123,8 @@ Workflows using GeoMapViewer typically include a [`geoDrawing`](../../../../../.
 - `hillshade` (boolean): for a `cog` layer whose file holds elevation in meters, draws shaded relief from the elevation instead of showing the file as a picture
 - `default` (boolean): marks the initially visible layer; otherwise the first layer is shown
 
+A `hillshade` layer is lit from the northwest, 45 degrees above the horizon, with no exaggeration. The viewer's `lighting` prop (`{ azimuth, elevation, exaggeration }`) replaces any of the three: `azimuth` in degrees clockwise from the top of the map, `elevation` in degrees above the horizon, `exaggeration` as a multiple of the terrain's steepness. Volunteers get no control for it; the Hillshade Base Layer story sets it from Storybook controls.
+
 #### Map Projection
 
 `subject_viewer_config.projection` (string) is the projection the map is drawn in. When it is absent the map is drawn in Web Mercator (`EPSG:3857`). The one other supported value is `EPSG:3031` (Antarctic Polar Stereographic), for projects near the South Pole, where Web Mercator cannot draw the map.

@@ -328,6 +328,51 @@ describe('Component > GeoMapViewer', function () {
     })
   })
 
+  describe('hillshade lighting', function () {
+    const layers = [
+      { type: 'osm', label: 'OpenStreetMap' },
+      { type: 'cog', label: 'Elevation', url: 'https://example.com/elevation/dem.tif', hillshade: true }
+    ]
+
+    function hillshadeLayer (map) {
+      return map.getLayers().getArray().find(layer => layer.get('hillshade'))
+    }
+
+    const hillshadeFirst = [layers[1], layers[0]]
+
+    function recordLighting (layer) {
+      const updates = []
+      const original = layer.updateStyleVariables.bind(layer)
+      layer.updateStyleVariables = (variables) => { updates.push(variables); original(variables) }
+      return updates
+    }
+
+    it('relights the hillshade layer when the lighting changes', async function () {
+      let map = null
+      const { rerender } = render(<DefaultStory tileLayers={hillshadeFirst} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(hillshadeLayer(map)).to.exist)
+      const updates = recordLighting(hillshadeLayer(map))
+      rerender(<DefaultStory tileLayers={hillshadeFirst} lighting={{ azimuth: 90, elevation: 20, exaggeration: 2 }} />)
+      await waitFor(() => expect(updates.at(-1)).to.deep.equal({ azimuth: 90, elevation: 20, exaggeration: 2 }))
+    })
+
+    it('keeps the default for any part of the lighting that is left out', async function () {
+      let map = null
+      const { rerender } = render(<DefaultStory tileLayers={hillshadeFirst} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(hillshadeLayer(map)).to.exist)
+      const updates = recordLighting(hillshadeLayer(map))
+      rerender(<DefaultStory tileLayers={hillshadeFirst} lighting={{ azimuth: 90 }} />)
+      await waitFor(() => expect(updates.at(-1)).to.deep.equal({ azimuth: 90, elevation: 45, exaggeration: 1 }))
+    })
+
+    it('shows no lighting controls to the volunteer', async function () {
+      let map = null
+      render(<DefaultStory tileLayers={hillshadeFirst} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(hillshadeLayer(map)).to.exist)
+      expect(screen.queryAllByRole('slider')).to.have.lengthOf(0)
+    })
+  })
+
   describe('subject extent for feedback', function () {
     it('reports the subject box the map first fits to, so feedback can open the same way', async function () {
       const bbox = [-91.05, 47.96, -90.97, 48.01]
