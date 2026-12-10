@@ -114,7 +114,7 @@ function GeoDrawingTask({
   const activeCoords = task.activeOlFeature
     ? transform(
         task.activeOlFeature?.getGeometry?.()?.getCoordinates?.() ?? [],
-        'EPSG:3857',
+        task.mapContext.viewProjection,
         'EPSG:4326'
       )
     : []

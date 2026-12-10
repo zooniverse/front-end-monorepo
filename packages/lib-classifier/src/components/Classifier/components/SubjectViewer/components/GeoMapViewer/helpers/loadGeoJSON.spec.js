@@ -1,10 +1,11 @@
 import { Map, View } from 'ol'
 import { Select } from 'ol/interaction'
-import { transformExtent } from 'ol/proj'
+import { transform, transformExtent } from 'ol/proj'
 import VectorSource from 'ol/source/Vector'
 import VectorLayer from 'ol/layer/Vector'
-import { GEOJSON_READ_OPTIONS } from './constants'
+import { geoJSONOptions } from './constants'
 import loadGeoJSON from './loadGeoJSON'
+import './registerProjections'
 
 const pointCollection = {
   type: 'FeatureCollection',
@@ -41,6 +42,21 @@ describe('helpers > loadGeoJSON', function () {
     expect(source.getFeatures()).to.have.length(1)
   })
 
+  it('places the subject features in the projection of the map view', function () {
+    const lonLat = [162.5, -77.6]
+    const polarMap = new Map({ view: new View({ projection: 'EPSG:3031', center: [0, 0], zoom: 1 }) })
+    polarMap.setSize([800, 600])
+    const data = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: lonLat }, properties: {} }]
+    }
+    loadGeoJSON({ map: polarMap, source, select, data })
+    const [x, y] = source.getFeatures()[0].getGeometry().getCoordinates()
+    const [expectedX, expectedY] = transform(lonLat, 'EPSG:4326', 'EPSG:3031')
+    expect(x).to.be.closeTo(expectedX, 1)
+    expect(y).to.be.closeTo(expectedY, 1)
+  })
+
   it('selects the first feature by default', function () {
     loadGeoJSON({ map, source, select, data: pointCollection })
     expect(select.getFeatures().getLength()).to.equal(1)
@@ -67,7 +83,7 @@ describe('helpers > loadGeoJSON', function () {
   it('constrains the view to the bbox when the FeatureCollection is empty', function () {
     const bbox = [-91.05, 47.96, -90.97, 48.01]
     loadGeoJSON({ map, source, select, data: { type: 'FeatureCollection', bbox, features: [] } })
-    const expected = transformExtent(bbox, GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const expected = transformExtent(bbox, geoJSONOptions(map).dataProjection, geoJSONOptions(map).featureProjection)
     expect(map.get('subjectExtent')).to.deep.equal(expected)
     expect(map.getLayers().getArray().some(layer => layer.get('extentMask'))).to.equal(true)
     expect(select.getFeatures().getLength()).to.equal(0)
@@ -104,7 +120,7 @@ describe('helpers > loadGeoJSON', function () {
       ]
     }
     loadGeoJSON({ map, source, select, data })
-    const expected = transformExtent(bbox, GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const expected = transformExtent(bbox, geoJSONOptions(map).dataProjection, geoJSONOptions(map).featureProjection)
     expect(map.get('subjectExtent')).to.deep.equal(expected)
     expect(map.getLayers().getArray().some(layer => layer.get('extentMask'))).to.equal(true)
   })
@@ -116,7 +132,7 @@ describe('helpers > loadGeoJSON', function () {
       bbox,
       features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [-91.0, 47.98] }, properties: {} }]
     }
-    const expected = transformExtent(bbox, GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const expected = transformExtent(bbox, geoJSONOptions(map).dataProjection, geoJSONOptions(map).featureProjection)
     expect(loadGeoJSON({ map, source, select, data })).to.deep.equal(expected)
   })
 

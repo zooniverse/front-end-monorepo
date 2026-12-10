@@ -10,9 +10,14 @@ export const TILE_STATUS_DELAY_MS = 750
 // Uncached WMS tiles can take many seconds; past this a hung request only blocks the tile queue.
 export const TILE_LOAD_TIMEOUT_MS = 60000
 
-export const GEOJSON_READ_OPTIONS = {
-  dataProjection: 'EPSG:4326',
-  featureProjection: 'EPSG:3857'
+export const DEFAULT_DATA_PROJECTION = 'EPSG:4326'
+export const DEFAULT_VIEW_PROJECTION = 'EPSG:3857'
+
+export function geoJSONOptions (map) {
+  return {
+    dataProjection: DEFAULT_DATA_PROJECTION,
+    featureProjection: map?.getView().getProjection() ?? DEFAULT_VIEW_PROJECTION
+  }
 }
 
 export const UNIT_OPTION_TO_SCALE_LINE_UNITS = {

@@ -19,7 +19,7 @@ import TileLoadStatus from './components/TileLoadStatus'
 import UnitSelect from './components/UnitSelect'
 import ZoomInButton from './components/ZoomInButton'
 import ZoomOutButton from './components/ZoomOutButton'
-import { GEOJSON_READ_OPTIONS, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
+import { geoJSONOptions, ZOOM_ANIMATION_DURATION_MS } from './helpers/constants'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
@@ -82,6 +82,7 @@ function GeoMapViewer({
   onMapReady = undefined,
   onSelectedFeatureChange = undefined,
   overlayLayers = EMPTY_OVERLAY_LAYERS,
+  projection = undefined,
   tileLayers = EMPTY_TILE_LAYERS
 }) {
   const [isMeasureModeActive, setIsMeasureModeActive] = useState(false)
@@ -115,7 +116,7 @@ function GeoMapViewer({
   // Sparse boolean[] keyed by overlay index; undefined means visible.
   const [overlayVisibility, setOverlayVisibility] = useState([])
 
-  const { map, source, layer, scaleLine, overlays, baseLayer } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex)
+  const { map, source, layer, scaleLine, overlays, baseLayer } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex, projection)
   const { atMaxZoom, atMinZoom } = useZoomLimits(map)
   const tileLoadStatus = useTileLoadStatus(baseLayer)
 
@@ -201,6 +202,7 @@ function GeoMapViewer({
     function reportViewportBbox() {
       geoDrawingTask.updateMapContext({ viewportBbox: getViewportBbox(map) })
     }
+    geoDrawingTask.updateMapContext({ viewProjection: map.getView().getProjection().getCode() })
     reportViewportBbox()
     const key = map.on('moveend', reportViewportBbox)
     return () => unByKey(key)
@@ -218,7 +220,7 @@ function GeoMapViewer({
     if (!source || !onFeaturesChange) return undefined
     const format = new GeoJSON()
     function emit() {
-      const collection = format.writeFeaturesObject(source.getFeatures(), GEOJSON_READ_OPTIONS)
+      const collection = format.writeFeaturesObject(source.getFeatures(), geoJSONOptions(map))
       onFeaturesChange({
         type: 'FeatureCollection',
         features: collection.features?.map((feature) => ({
@@ -233,7 +235,7 @@ function GeoMapViewer({
       source.on('changefeature', emit)
     ]
     return () => keys.forEach(unByKey)
-  }, [source, onFeaturesChange])
+  }, [map, source, onFeaturesChange])
 
   useEffect(() => {
     if (!map || !onMapExtentChange) return undefined
@@ -283,7 +285,8 @@ function GeoMapViewer({
 
   const handleCoordinateGo = useCallback(({ latitude, longitude }) => {
     if (!map) return
-    const coords = transform([longitude, latitude], GEOJSON_READ_OPTIONS.dataProjection, GEOJSON_READ_OPTIONS.featureProjection)
+    const { dataProjection, featureProjection } = geoJSONOptions(map)
+    const coords = transform([longitude, latitude], dataProjection, featureProjection)
     const view = map.getView()
     const target = Math.max(view.getZoom() ?? 0, 14)
     view.cancelAnimations()
@@ -354,6 +357,7 @@ GeoMapViewer.propTypes = {
       fill: shape({ color: string })
     })
   })),
+  projection: string,
   tileLayers: arrayOf(shape({
     type: string.isRequired,
     label: string,

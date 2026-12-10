@@ -10,7 +10,7 @@ const GenericFeature = types.union(...featureModels)
 const toolModels = Object.values(tools)
 const GenericTool = types.union(...toolModels)
 
-const DEFAULT_MAP_CONTEXT = { activeLayerIndex: 0, viewportBbox: null }
+const DEFAULT_MAP_CONTEXT = { activeLayerIndex: 0, viewProjection: 'EPSG:3857', viewportBbox: null }
 
 const GeoDrawing = types
   .model('GeoDrawing', {
