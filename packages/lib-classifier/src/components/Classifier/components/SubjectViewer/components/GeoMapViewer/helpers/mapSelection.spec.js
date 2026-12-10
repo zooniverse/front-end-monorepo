@@ -56,4 +56,11 @@ describe('helpers > fitViewToExtent', function () {
     fitViewToExtent(map, lakeExtent, 0)
     expect(map.getView().getZoom()).to.be.lessThan(14)
   })
+
+  it('should open at a set zoom, centered on the extent, instead of fitting', function () {
+    const lakeExtent = [...fromLonLat([-91.05, 47.96]), ...fromLonLat([-90.97, 48.01])]
+    fitViewToExtent(map, lakeExtent, 0, 9)
+    expect(map.getView().getZoom()).to.equal(9)
+    expect(map.getView().getCenter()[0]).to.be.closeTo((lakeExtent[0] + lakeExtent[2]) / 2, 1)
+  })
 })
