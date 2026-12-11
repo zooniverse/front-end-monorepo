@@ -67,4 +67,24 @@ describe('Components > NextButtonConnector', function () {
       expect(firstStep.isComplete(annotations)).to.equal(true)
     })
   })
+
+  describe('focus after click', function () {
+    it('should not move focus from a control in the task area to the task area itself', async function () {
+      const store = mockStore({ workflow: mockWorkflow })
+      store.classifications.active.annotation({ taskKey: 'T0' }).update(0)
+      render(
+        <Grommet theme={zooTheme}>
+          <Provider classifierStore={store}>
+            <div className='classifier-task-area' data-testid='task-area' tabIndex={-1}>
+              <NextButtonConnector />
+            </div>
+          </Provider>
+        </Grommet>
+      )
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+      await new Promise(resolve => requestAnimationFrame(resolve))
+      expect(document.activeElement).to.not.equal(screen.getByTestId('task-area'))
+    })
+  })
 })
