@@ -44,7 +44,7 @@ function DoneAndTalkButton({
     setSaving(true)
     const result = onClick(event)
     // Done & Talk is a button that submits the classification, so open Talk in a new tab from the click handler.
-    window.open(talkURL, '_blank', 'noopener')
+    window.open(talkURL, 'zoo-talk')
     return result
   }
 
