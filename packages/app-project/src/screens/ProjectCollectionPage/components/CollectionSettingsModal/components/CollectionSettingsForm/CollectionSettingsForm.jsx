@@ -2,7 +2,7 @@ import { Anchor, Box, Button, FormField, RadioButtonGroup, Text, TextArea, TextI
 import { Trash } from 'grommet-icons'
 import { bool, func, node, shape, string } from 'prop-types'
 import { useState } from 'react'
-import { useTranslation } from 'next-i18next/pages'
+import { Trans, useTranslation } from 'next-i18next/pages'
 import styled from 'styled-components'
 
 import SectionLabel from '../SectionLabel'
@@ -63,6 +63,10 @@ function CollectionSettingsForm({
   const [name, setName] = useState(collection.display_name)
   const [description, setDescription] = useState(collection.description || '')
   const [isPrivate, setIsPrivate] = useState(collection.private)
+  
+  // panoptes uses the Ruby gem stringex which provides acts_as_url to build the collection slug.
+  // There does not appear to be an actively maintained JavaScript equivalent, 
+  // so the following is a best-effort approximation to convert the collection name into a URL-friendly slug.
   const nameSlug = name
     // Separate accents from letters so they can be removed below.
     .normalize('NFD')
@@ -186,7 +190,15 @@ function CollectionSettingsForm({
               />
             </FormField>
             <Text size='small'>
-              {t(`Collection.CollectionSettingsModal.descriptionRemaining`, { count: Math.max(0, DESCRIPTION_LIMIT - description.length) })}
+              <Trans
+                components={{
+                  code: <UrlPreview />,
+                  url: <Anchor href={collectionUrl} />
+                }}
+                i18nKey={`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`}
+                ns='screens'
+                values={{ urlPreview }}
+              />
             </Text>
           </Box>
 
