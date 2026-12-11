@@ -1,3 +1,9 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { Grommet } from 'grommet'
+import sinon from 'sinon'
+
+import SubTaskPopup from './SubTaskPopup'
+
 // Old enzyme tests are here for reference, but enzyme is no longer used in this library (Aug’ 25)
 
 describe.skip('SubTaskPopup', function () {})
@@ -297,3 +303,40 @@ describe.skip('SubTaskPopup', function () {})
 //     }
 //   })
 // })
+
+describe('SubTaskPopup Esc key', function () {
+  function renderPopup() {
+    const activeMark = {
+      subTaskVisibility: true,
+      subTaskMarkBounds: { x: 0, y: 0, width: 100, height: 100 },
+      subTaskPreviousAnnotationValues: new Map(),
+      setSubTaskVisibility: sinon.spy(),
+      setPreviousAnnotations: sinon.spy(),
+      isComplete: false,
+      tasks: [],
+      annotation: () => undefined
+    }
+    render(
+      <Grommet>
+        <SubTaskPopup activeMark={activeMark} />
+      </Grommet>
+    )
+    return activeMark
+  }
+
+  it('should show the confirmation modal when Esc is pressed on an incomplete mark', function () {
+    const activeMark = renderPopup()
+    fireEvent.keyDown(document.querySelector('form'), { key: 'Escape', keyCode: 27 })
+    expect(screen.queryByText('Keep working')).to.not.be.null
+    expect(activeMark.setSubTaskVisibility).to.not.have.been.called
+  })
+
+  it('should dismiss the confirmation modal when Esc is pressed again', function () {
+    renderPopup()
+    const form = document.querySelector('form')
+    fireEvent.keyDown(form, { key: 'Escape', keyCode: 27 })
+    expect(screen.queryByText('Keep working')).to.not.be.null
+    fireEvent.keyDown(document.body, { key: 'Escape', keyCode: 27 })
+    expect(screen.queryByText('Keep working')).to.be.null
+  })
+})
