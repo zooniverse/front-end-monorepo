@@ -1,11 +1,10 @@
 import { Anchor, Box, Button, FormField, RadioButtonGroup, Text, TextArea, TextInput, ThemeContext } from 'grommet'
 import { Trash } from 'grommet-icons'
-import { arrayOf, bool, func, oneOf, shape, string } from 'prop-types'
+import { bool, func, node, shape, string } from 'prop-types'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'next-i18next/pages'
 import styled from 'styled-components'
 
-import CollaboratorsSection from '../CollaboratorsSection'
 import SectionLabel from '../SectionLabel'
 
 const DESCRIPTION_LIMIT = 300
@@ -13,7 +12,7 @@ const DESCRIPTION_LIMIT = 300
 const formTheme = {
   formField: {
     border: { color: 'light-5', side: 'all' },
-    label: { margin: { horizontal: 'none' } },
+    label: { margin: { horizontal: 'none', top: 'none' } },
     round: '4px'
   },
   radioButton: {
@@ -29,28 +28,20 @@ const DeleteButton = styled(Button)`
   text-transform: uppercase;
 `
 
-const ActionButtons = styled(Box)`
-  display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-`
-
-const ActionButton = styled(Button)`
+const SaveButton = styled(Button)`
+  background: ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
   border: 1px solid ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
   border-radius: 4px;
+  color: ${props => props.theme.global.colors[props.theme.dark ? 'black' : 'white']};
   font-size: 1rem;
   font-weight: normal;
   min-height: 40px;
   padding: 6px 12px;
+  width: 100%;
 
   &:disabled {
     opacity: 0.4;
   }
-`
-
-const DoneButton = styled(ActionButton)`
-  background: ${props => props.theme.global.colors[props.theme.dark ? 'accent-1' : 'neutral-1']};
-  color: ${props => props.theme.global.colors[props.theme.dark ? 'black' : 'white']};
 `
 
 const UrlPreview = styled.code`
@@ -59,15 +50,13 @@ const UrlPreview = styled.code`
 `
 
 function CollectionSettingsForm({
+  children,
   collection,
   collectionUrl,
-  collaborators,
   error,
   loading = false,
   onClose,
   onDelete,
-  onRemoveCollaborator,
-  onRoleChange,
   onSubmit
 }) {
   const { t } = useTranslation('screens')
@@ -129,28 +118,77 @@ function CollectionSettingsForm({
 
   return (
     <ThemeContext.Extend value={formTheme}>
-      <Box as='form' flex={false} gap='small' onSubmit={handleSubmit}>
-        <Box gap='xsmall'>
-          <FormField
-            htmlFor='collection-settings-name'
-            label={(
-              <SectionLabel>
-                {t(`Collection.CollectionSettingsModal.name`)}
-              </SectionLabel>
-            )}
-            margin='none'
-            required
-          >
-            <TextInput
-              disabled={loading}
-              id='collection-settings-name'
-              onChange={event => setName(event.target.value)}
+      <Box
+        as='form'
+        flex={false}
+        onSubmit={handleSubmit}
+      >
+        <Box
+          flex={false}
+          gap='small'
+          margin={{ bottom: 'small' }}
+        >
+          <Box gap='xsmall'>
+            <FormField
+              htmlFor='collection-settings-name'
+              label={(
+                <SectionLabel>
+                  {t(`Collection.CollectionSettingsModal.name`)}
+                </SectionLabel>
+              )}
+              margin='none'
               required
-              value={name}
-            />
-          </FormField>
-          <Text size='small'>{t(`Collection.CollectionSettingsModal.nameHelp`)}</Text>
-          {urlPreview && (
+            >
+              <TextInput
+                disabled={loading}
+                id='collection-settings-name'
+                onChange={event => setName(event.target.value)}
+                required
+                value={name}
+              />
+            </FormField>
+            <Text size='small'>{t(`Collection.CollectionSettingsModal.nameHelp`)}</Text>
+            {urlPreview && (
+              <Text size='small'>
+                {t(`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`)}{' '}
+                {isSavedName
+                  ? <Anchor href={collectionUrl}><UrlPreview>{urlPreview}</UrlPreview></Anchor>
+                  : <UrlPreview>{urlPreview}</UrlPreview>}
+              </Text>
+            )}
+          </Box>
+
+          <Box>
+            <FormField
+              htmlFor='collection-settings-description'
+              label={(
+                <>
+                  <SectionLabel>
+                    {t(`Collection.CollectionSettingsModal.description`)}
+                  </SectionLabel>
+                  {' '}
+                  <Text
+                    color={{ dark: 'neutral-6', light: 'dark-5' }}
+                    margin={{ left: 'xsmall' }}
+                    size='0.75rem'
+                    weight={300}
+                  >
+                    {t(`Collection.CollectionSettingsModal.optional`)}
+                  </Text>
+                </>
+              )}
+              margin='none'
+            >
+              <TextArea
+                disabled={loading}
+                id='collection-settings-description'
+                maxLength={DESCRIPTION_LIMIT}
+                onChange={event => setDescription(event.target.value)}
+                onKeyDown={handleDescriptionKeyDown}
+                rows={4}
+                value={description}
+              />
+            </FormField>
             <Text size='small'>
               <Trans
                 components={{
@@ -162,115 +200,75 @@ function CollectionSettingsForm({
                 values={{ urlPreview }}
               />
             </Text>
-          )}
-        </Box>
+          </Box>
 
-        <Box gap='xsmall'>
-          <FormField
-            htmlFor='collection-settings-description'
-            label={(
-              <>
-                <SectionLabel>
-                  {t(`Collection.CollectionSettingsModal.description`)}
-                </SectionLabel>
-                {' '}
-                <Text
-                  color={{ dark: 'neutral-6', light: 'dark-5' }}
-                  margin={{ left: 'xsmall' }}
-                  size='0.75rem'
-                  weight={300}
-                >
-                  {t(`Collection.CollectionSettingsModal.optional`)}
-                </Text>
-              </>
-            )}
-            margin='none'
-          >
-            <TextArea
+          <Box gap='xsmall'>
+            <SectionLabel>
+              {t(`Collection.CollectionSettingsModal.coverSubject`)}
+            </SectionLabel>
+            <Text size='small'>{t(`Collection.CollectionSettingsModal.coverDescription`)}</Text>
+          </Box>
+
+          <Box gap='xsmall'>
+            <SectionLabel>
+              {t(`Collection.CollectionSettingsModal.visibility`)}
+            </SectionLabel>
+            <RadioButtonGroup
+              aria-label={t(`Collection.CollectionSettingsModal.visibility`)}
               disabled={loading}
-              id='collection-settings-description'
-              maxLength={DESCRIPTION_LIMIT}
-              onChange={event => setDescription(event.target.value)}
-              onKeyDown={handleDescriptionKeyDown}
-              rows={4}
-              value={description}
+              name='collection-settings-visibility'
+              onChange={event => setIsPrivate(event.target.value === 'private')}
+              options={visibilityOptions}
+              value={isPrivate ? 'private' : 'public'}
             />
-          </FormField>
-          <Text size='small'>
-            {t(`Collection.CollectionSettingsModal.descriptionRemaining`, { count: Math.max(0, DESCRIPTION_LIMIT - description.length) })}
-          </Text>
+          </Box>
         </Box>
 
-        <Box gap='xsmall'>
-          <SectionLabel>
-            {t(`Collection.CollectionSettingsModal.coverSubject`)}
-          </SectionLabel>
-          <Text size='small'>{t(`Collection.CollectionSettingsModal.coverDescription`)}</Text>
-        </Box>
+        {children}
 
-        <Box gap='xsmall'>
-          <SectionLabel>
-            {t(`Collection.CollectionSettingsModal.visibility`)}
-          </SectionLabel>
-          <RadioButtonGroup
-            aria-label={t(`Collection.CollectionSettingsModal.visibility`)}
-            disabled={loading}
-            name='collection-settings-visibility'
-            onChange={event => setIsPrivate(event.target.value === 'private')}
-            options={visibilityOptions}
-            value={isPrivate ? 'private' : 'public'}
+        <Box
+          flex={false}
+          gap='small'
+        >
+          <DeleteButton
+            alignSelf='start'
+            disabled={!onDelete || loading}
+            gap='10px'
+            icon={<Trash aria-hidden='true' color='currentColor' size='16px' />}
+            label={t(`Collection.CollectionSettingsModal.delete`)}
+            onClick={onDelete}
+            plain
+            type='button'
+          />
+          {error && (
+            <Text color='status-error' role='alert'>
+              {t(`Collection.CollectionSettingsModal.${error}`)}
+            </Text>
+          )}
+          <SaveButton
+            disabled={!onSubmit || loading}
+            label={t(`Collection.CollectionSettingsModal.save`)}
+            primary
+            type='submit'
           />
         </Box>
-
-        <CollaboratorsSection
-          collaborators={collaborators}
-          onRemoveCollaborator={onRemoveCollaborator}
-          onRoleChange={onRoleChange}
-        />
-
-        <DeleteButton
-          alignSelf='start'
-          disabled={!onDelete || loading}
-          gap='10px'
-          icon={<Trash aria-hidden='true' color='currentColor' size='16px' />}
-          label={t(`Collection.CollectionSettingsModal.delete`)}
-          onClick={onDelete}
-          plain
-          type='button'
-        />
-        {error && (
-          <Text color='status-error' role='alert'>
-            {t(`Collection.CollectionSettingsModal.${error}`)}
-          </Text>
-        )}
-        <ActionButtons>
-          <ActionButton disabled label={t(`Collection.CollectionSettingsModal.addCollaborator`)} />
-          <DoneButton disabled={!onSubmit || loading} label={t(`Collection.CollectionSettingsModal.save`)} primary type='submit' />
-        </ActionButtons>
       </Box>
     </ThemeContext.Extend>
   )
 }
 
 CollectionSettingsForm.propTypes = {
+  children: node,
   collection: shape({
     description: string,
     display_name: string,
     private: bool
   }),
   collectionUrl: string,
-  collaborators: arrayOf(shape({
-    display_name: string,
-    id: string,
-    login: string,
-    role: oneOf(['collaborator', 'contributor', 'viewer'])
-  })),
   error: string,
   loading: bool,
   onClose: func,
   onDelete: func,
-  onRemoveCollaborator: func,
-  onRoleChange: func,
   onSubmit: func
 }
 

@@ -1,6 +1,6 @@
 import { panoptes } from '@zooniverse/panoptes-js'
 
-export default async function fetchUsers(query) {
+export default async function fetchUsers(query, { pageLimit = null } = {}) {
   let usersAccumulator = []
 
   async function getUsers(page = 1) {
@@ -13,7 +13,8 @@ export default async function fetchUsers(query) {
         usersAccumulator = usersAccumulator.concat(users)
       }
 
-      if (meta?.users?.next_page) {
+      // pageLimit used in user search, e.g. Collection settings collaborator search
+      if ((!pageLimit || page < pageLimit) && meta?.users?.next_page) {
         return getUsers(meta.users.next_page)
       }
 
