@@ -74,6 +74,10 @@ function CollectionSettingsForm({
   const [name, setName] = useState(collection.display_name)
   const [description, setDescription] = useState(collection.description || '')
   const [isPrivate, setIsPrivate] = useState(collection.private)
+  
+  // panoptes uses the Ruby gem stringex which provides acts_as_url to build the collection slug.
+  // There does not appear to be an actively maintained JavaScript equivalent, 
+  // so the following is a best-effort approximation to convert the collection name into a URL-friendly slug.
   const nameSlug = name
     // Separate accents from letters so they can be removed below.
     .normalize('NFD')

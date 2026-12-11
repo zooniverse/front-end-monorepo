@@ -18,7 +18,11 @@ async function fetchCollection({ slug, token }) {
   const collection = response?.body?.collections?.[0]
   if (collection) return collection
 
+  // If the slug lookup fails and the slug ends with a collection ID, then retry by ID.
+  // This can occur if panoptes has trouble converting the collection display_name to a URL-friendly format for the slug.
+  // In such cases, the URL may contain the collection ID at the end instead of the collection name.
   const collectionId = slug.match(/\/(\d+)$/)?.[1]
+
   if (!collectionId) return collection
 
   const idResponse = await collections.get({ authorization, id: collectionId })
