@@ -52,6 +52,8 @@ function DrawingToolMarks({
     }
 
     function endMoveMark(event) {
+      // A mark that is still being drawn (e.g. a polygon) must not finish drawing when its sides are clicked.
+      if (isActive && !mark.finished) return
       if (event?.currentTarget && !isInBounds(event.currentTarget, canvas)) {
         deleteMark()
       } else {
