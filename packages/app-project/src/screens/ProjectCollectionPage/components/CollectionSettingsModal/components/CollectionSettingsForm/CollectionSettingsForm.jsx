@@ -2,7 +2,7 @@ import { Anchor, Box, Button, FormField, RadioButtonGroup, Text, TextArea, TextI
 import { Trash } from 'grommet-icons'
 import { arrayOf, bool, func, oneOf, shape, string } from 'prop-types'
 import { useState } from 'react'
-import { useTranslation } from 'next-i18next/pages'
+import { Trans, useTranslation } from 'next-i18next/pages'
 import styled from 'styled-components'
 
 import CollaboratorsSection from '../CollaboratorsSection'
@@ -148,10 +148,15 @@ function CollectionSettingsForm({
           <Text size='small'>{t(`Collection.CollectionSettingsModal.nameHelp`)}</Text>
           {urlPreview && (
             <Text size='small'>
-              {t(`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`)}{' '}
-              {isSavedName
-                ? <Anchor href={collectionUrl}><UrlPreview>{urlPreview}</UrlPreview></Anchor>
-                : <UrlPreview>{urlPreview}</UrlPreview>}
+              <Trans
+                components={{
+                  code: <UrlPreview />,
+                  url: <Anchor href={collectionUrl} />
+                }}
+                i18nKey={`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`}
+                ns='screens'
+                values={{ urlPreview }}
+              />
             </Text>
           )}
         </Box>

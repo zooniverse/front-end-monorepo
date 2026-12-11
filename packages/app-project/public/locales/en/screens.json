@@ -145,8 +145,8 @@
       "searchUsers": "Type to search user names",
       "saveError": "The collection could not be saved. Please try again.",
       "title": "Collection settings",
-      "url": "Your collection's URL is",
-      "urlPreview": "Your collection's URL preview is",
+      "url": "Your collection's URL is <url><code>{{urlPreview}}</code></url>",
+      "urlPreview": "Your collection's URL preview is <code>{{urlPreview}}</code>",
       "visibility": "Visibility"
     },
     "addToCollection": "Add to Collection",
