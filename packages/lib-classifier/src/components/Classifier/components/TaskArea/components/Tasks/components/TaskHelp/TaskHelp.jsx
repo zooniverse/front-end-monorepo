@@ -12,13 +12,13 @@ export const StyledPlainButton = styled(PlainButton)`
 const movableModalProps = {
   closeOnClickOutside: false,
   modal: false,
-  position: 'left',
+  position: 'center',
   rndProps: {
     cancel: 'button, a, .task-help-content',
     default: {
       height: 'auto',
-      width: 480,
-      x: 24,
+      width: 600,
+      x: -300,
       y: -250
     },
     minHeight: 200,

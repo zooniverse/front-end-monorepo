@@ -33,6 +33,7 @@ import useTileLoadStatus from './hooks/useTileLoadStatus'
 import useZoomLimits from './hooks/useZoomLimits'
 
 const StyledBox = styled(Box)`
+  isolation: isolate; // Keeps the map controls below dialogs that open in the task area
   position: relative;
 
   .ol-measure-tooltip {
