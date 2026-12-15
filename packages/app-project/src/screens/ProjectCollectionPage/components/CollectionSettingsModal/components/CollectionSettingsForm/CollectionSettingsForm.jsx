@@ -150,10 +150,15 @@ function CollectionSettingsForm({
             <Text size='small'>{t(`Collection.CollectionSettingsModal.nameHelp`)}</Text>
             {urlPreview && (
               <Text size='small'>
-                {t(`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`)}{' '}
-                {isSavedName
-                  ? <Anchor href={collectionUrl}><UrlPreview>{urlPreview}</UrlPreview></Anchor>
-                  : <UrlPreview>{urlPreview}</UrlPreview>}
+                <Trans
+                  components={{
+                    code: <UrlPreview />,
+                    url: <Anchor href={collectionUrl} />
+                  }}
+                  i18nKey={`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`}
+                  ns='screens'
+                  values={{ urlPreview }}
+                />
               </Text>
             )}
           </Box>
@@ -190,15 +195,7 @@ function CollectionSettingsForm({
               />
             </FormField>
             <Text size='small'>
-              <Trans
-                components={{
-                  code: <UrlPreview />,
-                  url: <Anchor href={collectionUrl} />
-                }}
-                i18nKey={`Collection.CollectionSettingsModal.${isSavedName ? 'url' : 'urlPreview'}`}
-                ns='screens'
-                values={{ urlPreview }}
-              />
+              {t(`Collection.CollectionSettingsModal.descriptionRemaining`, { count: Math.max(0, DESCRIPTION_LIMIT - description.length) })}
             </Text>
           </Box>
 
