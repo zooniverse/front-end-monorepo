@@ -2,7 +2,8 @@ import { Loader } from '@zooniverse/react-components'
 import { Box, Paragraph } from 'grommet'
 import { MobXProviderContext, observer } from 'mobx-react'
 import { useTranslation } from 'next-i18next/pages'
-import { useContext, useState } from 'react'
+import { parseAsBoolean, useQueryState } from 'nuqs'
+import { useContext } from 'react'
 import { string } from 'prop-types'
 
 import StandardLayout from '@shared/components/StandardLayout'
@@ -26,8 +27,7 @@ function ProjectCollectionPage({
   const { t } = useTranslation('screens')
   const { store } = useContext(MobXProviderContext)
   const { user, isLoading: isUserLoading } = useContext(PanoptesAuthContext)
-  // TODO: refactor per url
-  const [settingsActive, setSettingsActive] = useState(false)
+  const [settingsActive, setSettingsActive] = useQueryState('settings', parseAsBoolean.withDefault(false))
   
   const slug = `${loginParam}/${collectionNameParam}`
   const { project } = store
@@ -52,7 +52,7 @@ function ProjectCollectionPage({
           active={settingsActive && canEdit}
           collection={collection}
           collectionUrl={`/collections/${slug}`}
-          onClose={() => setSettingsActive(false)}
+          onClose={() => setSettingsActive(null)}
           projectSlug={projectSlug}
           slug={slug}
         />
