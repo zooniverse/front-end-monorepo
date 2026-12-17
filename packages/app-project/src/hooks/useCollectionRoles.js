@@ -13,13 +13,25 @@ const SWROptions = {
 
 async function fetchCollectionRoles({ collectionId, token }) {
   const authorization = token ? `Bearer ${token}` : undefined
+  const collectionRoles = []
 
-  const response = await panoptes.get(
-    '/collection_roles',
-    { collection_id: collectionId },
-    { authorization }
-  )
-  return response?.body?.collection_roles ?? []
+  async function getCollectionRoles(page = 1) {
+    const response = await panoptes.get(
+      '/collection_roles',
+      { collection_id: collectionId, page },
+      { authorization }
+    )
+    const { meta, collection_roles: roles = [] } = response?.body || {}
+    collectionRoles.push(...roles)
+
+    if (meta?.collection_roles?.next_page) {
+      return getCollectionRoles(meta.collection_roles.next_page)
+    }
+
+    return collectionRoles
+  }
+
+  return getCollectionRoles()
 }
 
 export default function useCollectionRoles({ collectionId }) {
