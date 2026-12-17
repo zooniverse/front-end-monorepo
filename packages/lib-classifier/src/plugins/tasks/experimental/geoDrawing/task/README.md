@@ -63,7 +63,7 @@ The annotation `value` is a GeoJSON `FeatureCollection` written by the map viewe
 
 `isComplete` returns `true` when `value !== null` and every tool's `min` created-feature count has been met.
 
-Feature coordinates in the annotation are longitude/latitude (`EPSG:4326`), matching the subject GeoJSON. The map renders internally in web mercator (`EPSG:3857`), and features are reprojected back to `EPSG:4326` when the annotation is serialized. Features drawn by a tool carry `properties.toolIndex` identifying which tool created them.
+Feature coordinates in the annotation are longitude/latitude (`EPSG:4326`), matching the subject GeoJSON. The map renders internally in the workflow's map projection (web mercator, `EPSG:3857`, unless `subject_viewer_config.projection` chooses another), and features are reprojected back to `EPSG:4326` when the annotation is serialized. Features drawn by a tool carry `properties.toolIndex` identifying which tool created them.
 
 ```json
 {

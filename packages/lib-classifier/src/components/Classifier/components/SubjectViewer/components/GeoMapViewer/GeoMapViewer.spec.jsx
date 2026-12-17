@@ -278,6 +278,56 @@ describe('Component > GeoMapViewer', function () {
     })
   })
 
+  describe('map projection', function () {
+    const MCMURDO_DRY_VALLEYS = [162.5, -77.6]
+    const polarSubject = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: MCMURDO_DRY_VALLEYS }, properties: {} }]
+    }
+
+    it('draws in Web Mercator when no projection is chosen', async function () {
+      let map = null
+      render(<DefaultStory onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(map.getView().getProjection().getCode()).to.equal('EPSG:3857')
+    })
+
+    it('draws in the chosen polar projection', async function () {
+      let map = null
+      render(<DefaultStory projection='EPSG:3031' onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(map.getView().getProjection().getCode()).to.equal('EPSG:3031')
+    })
+
+    it('tells the task which projection the map is drawn in', async function () {
+      const updates = []
+      const geoDrawingTask = { type: 'geoDrawing', tools: [], updateMapContext: (context) => updates.push(context) }
+      render(<GeoMapViewer geoDrawingTask={geoDrawingTask} projection='EPSG:3031' />)
+      await waitFor(() => expect(updates.some(context => context.viewProjection === 'EPSG:3031')).to.equal(true))
+    })
+
+    it('keeps annotations in longitude and latitude on a polar map', async function () {
+      const collections = []
+      let map = null
+      render(
+        <GeoMapViewer
+          geoJSON={polarSubject}
+          projection='EPSG:3031'
+          onFeaturesChange={(collection) => collections.push(collection)}
+          onMapReady={(olMap) => { map = olMap }}
+        />
+      )
+      await waitFor(() => expect(map).to.exist)
+      const source = map.getLayers().getArray().find(layer => layer instanceof VectorLayer).getSource()
+      await waitFor(() => expect(source.getFeatures()).to.have.lengthOf(1))
+      act(() => source.getFeatures()[0].changed())
+      await waitFor(() => expect(collections).to.not.be.empty)
+      const [longitude, latitude] = collections.at(-1).features[0].geometry.coordinates
+      expect(longitude).to.be.closeTo(MCMURDO_DRY_VALLEYS[0], 1e-6)
+      expect(latitude).to.be.closeTo(MCMURDO_DRY_VALLEYS[1], 1e-6)
+    })
+  })
+
   describe('subject extent for feedback', function () {
     it('reports the subject box the map first fits to, so feedback can open the same way', async function () {
       const bbox = [-91.05, 47.96, -90.97, 48.01]

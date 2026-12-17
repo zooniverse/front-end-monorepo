@@ -122,6 +122,26 @@ Workflows using GeoMapViewer typically include a [`geoDrawing`](../../../../../.
 - `projection` (string): source projection for `wms` and `xyz` layers
 - `default` (boolean): marks the initially visible layer; otherwise the first layer is shown
 
+#### Map Projection
+
+`subject_viewer_config.projection` (string) is the projection the map is drawn in. When it is absent the map is drawn in Web Mercator (`EPSG:3857`). The one other supported value is `EPSG:3031` (Antarctic Polar Stereographic), for projects near the South Pole, where Web Mercator cannot draw the map.
+
+```javascript
+subject_viewer_config: {
+  projection: 'EPSG:3031',
+  tile_layers: [
+    {
+      type: 'wms',
+      label: 'Landsat mosaic of Antarctica',
+      url: 'https://overlord.pgc.umn.edu/arcgis/services/imagery/ant_pgc_composite_mosaic/MapServer/WMSServer',
+      params: { LAYERS: '0' }
+    }
+  ]
+}
+```
+
+The projection only changes how the map is drawn. Subject GeoJSON and annotations stay in longitude/latitude (`EPSG:4326`). A `wms` layer is requested in the map projection, so choose base layers whose server offers it.
+
 ### Subject Data
 
 Subjects must contain GeoJSON data. The subject's location should be a JSON file (`application/json` mime type) containing a GeoJSON `FeatureCollection`.
