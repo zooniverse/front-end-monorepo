@@ -10,7 +10,7 @@ async function fetchWorkflowData(workflows, env, complete = false) {
     const query = {
       complete,
       env,
-      fields: 'completeness,configuration,display_name,grouped,prioritized',
+      fields: 'classifications_count,completeness,configuration,display_name,grouped,prioritized,retirement,subjects_count',
       id: workflows.join(',')
     }
     const response = await panoptes.get('/workflows', query, { ...headers }, host)
@@ -27,7 +27,7 @@ async function fetchSingleWorkflow(workflowID, env) {
   try {
     const query = {
       env,
-      fields: 'completeness,configuration,display_name,grouped,prioritized',
+      fields: 'classifications_count,completeness,configuration,display_name,grouped,prioritized,retirement,subjects_count',
       id: workflowID
     }
     const response = await panoptes.get('/workflows', query, { ...headers }, host)
@@ -60,10 +60,26 @@ export async function fetchDisplayNames(language, workflows, env) {
   return displayNames
 }
 
+/*
+  The API's completeness is by retirement count. When the project owner has set the
+  "Completeness statistic" to classification in the project builder, the stats page
+  calculates completeness from classifications done, so do the same here.
+*/
+function calcCompleteness(workflow) {
+  let completeness = workflow.completeness || 0
+  if (workflow.configuration?.stats_completeness_type === 'classification') {
+    const totalCount = workflow.subjects_count * workflow.retirement?.options?.count
+    if (totalCount > 0) {
+      completeness = (workflow.classifications_count || 0) / totalCount
+    }
+  }
+  return completeness
+}
+
 /* Attach the displayName to a workflow object once it is fetched */
 async function buildWorkflow(workflow, displayName) {
   const workflowData = {
-    completeness: workflow.completeness || 0,
+    completeness: calcCompleteness(workflow),
     configuration: workflow.configuration,
     displayName,
     grouped: workflow.grouped,
