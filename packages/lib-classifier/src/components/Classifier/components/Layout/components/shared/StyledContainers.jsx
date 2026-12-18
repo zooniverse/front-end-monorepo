@@ -42,6 +42,7 @@ export const StyledTaskAreaContainer = styled.div`
 `
 
 export const StyledTaskArea = styled(Box)`
+  z-index: 2; // Keeps dialogs that open in the task area above the page header and footer
   ${props => props.hasSurveyTask ? css`
     @media screen and (min-width: 70rem) {
       position: sticky;

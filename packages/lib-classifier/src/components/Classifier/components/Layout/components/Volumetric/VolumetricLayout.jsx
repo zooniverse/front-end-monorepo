@@ -37,6 +37,7 @@ const StickyTaskArea = styled(Box)`
   height: fit-content;
   position: sticky;
   top: 10px;
+  z-index: 2; // Keeps dialogs that open in the task area above the page header and footer
   min-width: auto;
   width: 20rem;
 
