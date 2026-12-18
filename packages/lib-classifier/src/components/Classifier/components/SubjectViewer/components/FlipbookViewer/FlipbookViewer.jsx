@@ -15,7 +15,7 @@ const DEFAULT_WIDTH = 800
 const DEFAULT_HEIGHT = 600
 
 const StyledVideo = styled.video`
-  ${props => props.invert && css`filter: invert(1)`}
+  ${props => props.$invert && css`filter: invert(1)`}
 `
 
 const FlipbookViewer = ({
