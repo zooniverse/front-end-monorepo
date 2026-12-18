@@ -162,7 +162,6 @@ function AccountNameForm ({
           submitLabel={t('Settings.forms.change')}
           statusMessage={statusMessage}
           statusType={statusType}
-          margin={{ top: 'small' }}
         />
       </FormFieldsContainer>
     </Form>
