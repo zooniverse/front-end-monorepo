@@ -653,6 +653,9 @@
         "unverifiedSuccess": "Confirmation email requested, please check your inbox",
         "unverifiedError": "ERROR: could not request confirmation email"
       },
+      "projectPreferences": {
+        "title": "Individual Projects"
+      },
       "talkPreferences": {
         "title": "Talk Preferences",
         "sendEmail": "Send me an email",

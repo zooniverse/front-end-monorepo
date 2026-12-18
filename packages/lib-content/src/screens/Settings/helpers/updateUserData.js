@@ -1,5 +1,5 @@
 /*
-updateUserData() is a function for _saving_ changes to Panoptes.
+updateUserData() is a function for _saving_ User resource changes to Panoptes.
 
 Input: (separate args)
 1. (object): an object with key-value pairs that we want to change.
