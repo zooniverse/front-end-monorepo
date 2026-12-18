@@ -58,6 +58,34 @@ describe('helpers > extentConstraint', function () {
       expect(map.getView().getMinZoom()).to.be.above(0)
     })
 
+    it('uses a set minimum zoom in place of the fitted one', function () {
+      const { map } = buildMap()
+      constrainMapToExtent(map, EXTENT, { minZoom: 3 })
+      expect(map.getView().getMinZoom()).to.equal(3)
+    })
+
+    it('lets a set opening zoom sit further out than the fitted minimum', function () {
+      const { map } = buildMap()
+      constrainMapToExtent(map, EXTENT, { zoom: 2 })
+      expect(map.getView().getMinZoom()).to.equal(2)
+    })
+
+    it('keeps the maximum zoom and the rotation of the view it replaces', function () {
+      const { map } = buildMap()
+      map.getView().setMaxZoom(15)
+      map.getView().setRotation(1)
+      constrainMapToExtent(map, EXTENT, { minZoom: 3 })
+      expect(map.getView().getMaxZoom()).to.equal(15)
+      expect(map.getView().getRotation()).to.equal(1)
+    })
+
+    it('stays within one level of the maximum zoom when the minimum is the fitted one', function () {
+      const { map } = buildMap()
+      map.getView().setMaxZoom(15)
+      constrainMapToExtent(map, EXTENT)
+      expect(map.getView().getMaxZoom()).to.be.within(14, 15)
+    })
+
     it('preserves the current center and zoom', function () {
       const { map } = buildMap()
       map.getView().setCenter([500, 250])

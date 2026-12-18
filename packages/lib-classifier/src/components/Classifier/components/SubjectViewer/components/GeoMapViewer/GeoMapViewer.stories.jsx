@@ -137,6 +137,34 @@ const ANTARCTIC_LAYERS = [
   }
 ]
 
+export const WorkflowViewSettings = {
+  args: {
+    viewConfig: {
+      bbox: [-91.05, 47.96, -90.97, 48.01],
+      zoom: 9,
+      minZoom: 5,
+      maxZoom: 15,
+      rotation: 30
+    },
+    geoJSON: {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-91.0125, 47.9847] },
+          properties: {}
+        }
+      ]
+    }
+  }
+}
+
+export const WorkflowControlSettings = {
+  args: {
+    controls: { units: false, coordinateSearch: false }
+  }
+}
+
 export const PolarProjection = {
   args: {
     geoDrawingTask: GeoDrawingTask.create({
@@ -163,7 +191,7 @@ export const PolarProjection = {
         },
       ],
     },
-    projection: 'EPSG:3031',
+    viewConfig: { projection: 'EPSG:3031' },
     tileLayers: ANTARCTIC_LAYERS,
   },
 }
@@ -195,7 +223,7 @@ export const HillshadeBaseLayer = {
       bbox: [162.0, -77.76, 162.5, -77.68],
       features: [],
     },
-    projection: 'EPSG:3031',
+    viewConfig: { projection: 'EPSG:3031' },
     tileLayers: [
       {
         type: 'cog',

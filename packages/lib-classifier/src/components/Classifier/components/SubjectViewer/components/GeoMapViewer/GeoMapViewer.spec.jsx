@@ -294,7 +294,7 @@ describe('Component > GeoMapViewer', function () {
 
     it('draws in the chosen polar projection', async function () {
       let map = null
-      render(<DefaultStory projection='EPSG:3031' onMapReady={(olMap) => { map = olMap }} />)
+      render(<DefaultStory viewConfig={{ projection: 'EPSG:3031' }} onMapReady={(olMap) => { map = olMap }} />)
       await waitFor(() => expect(map).to.exist)
       expect(map.getView().getProjection().getCode()).to.equal('EPSG:3031')
     })
@@ -302,7 +302,7 @@ describe('Component > GeoMapViewer', function () {
     it('tells the task which projection the map is drawn in', async function () {
       const updates = []
       const geoDrawingTask = { type: 'geoDrawing', tools: [], updateMapContext: (context) => updates.push(context) }
-      render(<GeoMapViewer geoDrawingTask={geoDrawingTask} projection='EPSG:3031' />)
+      render(<GeoMapViewer geoDrawingTask={geoDrawingTask} viewConfig={{ projection: 'EPSG:3031' }} />)
       await waitFor(() => expect(updates.some(context => context.viewProjection === 'EPSG:3031')).to.equal(true))
     })
 
@@ -312,7 +312,7 @@ describe('Component > GeoMapViewer', function () {
       render(
         <GeoMapViewer
           geoJSON={polarSubject}
-          projection='EPSG:3031'
+          viewConfig={{ projection: 'EPSG:3031' }}
           onFeaturesChange={(collection) => collections.push(collection)}
           onMapReady={(olMap) => { map = olMap }}
         />
@@ -325,6 +325,100 @@ describe('Component > GeoMapViewer', function () {
       const [longitude, latitude] = collections.at(-1).features[0].geometry.coordinates
       expect(longitude).to.be.closeTo(MCMURDO_DRY_VALLEYS[0], 1e-6)
       expect(latitude).to.be.closeTo(MCMURDO_DRY_VALLEYS[1], 1e-6)
+    })
+  })
+
+  describe('workflow view settings', function () {
+    const KNIFE_LAKE = [-91.05, 47.96, -90.97, 48.01]
+    const viewConfig = { bbox: KNIFE_LAKE, zoom: 9, minZoom: 5, maxZoom: 15, rotation: 90 }
+    const pointSubject = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [-91.0125, 47.9847] }, properties: {} }]
+    }
+
+    async function renderMap (props) {
+      let map = null
+      render(<GeoMapViewer onMapReady={(olMap) => { map = olMap }} {...props} />)
+      await waitFor(() => expect(map).to.exist)
+      return map
+    }
+
+    it('opens the map with the view the workflow sets', async function () {
+      const map = await renderMap({ geoJSON: pointSubject, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(9))
+      const view = map.getView()
+      expect([view.getMinZoom(), view.getMaxZoom()]).to.deep.equal([5, 15])
+      expect(view.getRotation()).to.be.closeTo(Math.PI / 2, 1e-9)
+      const [west, south, east, north] = transformExtent(KNIFE_LAKE, 'EPSG:4326', 'EPSG:3857')
+      expect(view.getCenter()[0]).to.be.within(west, east)
+      expect(view.getCenter()[1]).to.be.within(south, north)
+    })
+
+    it('opens on the subject box when the subject has one, with the rest from the workflow', async function () {
+      const bbox = [-90.60, 47.90, -90.50, 47.95]
+      const map = await renderMap({ geoJSON: { ...pointSubject, bbox }, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(9))
+      const [west, , east] = transformExtent(bbox, 'EPSG:4326', 'EPSG:3857')
+      expect(map.getView().getCenter()[0]).to.be.within(west, east)
+    })
+
+    it('returns to the subject box on Recenter when the subject has one', async function () {
+      const bbox = [-90.60, 47.90, -90.50, 47.95]
+      const map = await renderMap({ geoJSON: { ...pointSubject, bbox }, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(9))
+      const [west, south, east, north] = transformExtent(bbox, 'EPSG:4326', 'EPSG:3857')
+      act(() => map.getView().setCenter([east, north]))
+      fireEvent.click(screen.getByRole('button', { name: 'Recenter to features' }))
+      expect(map.getView().getCenter()[0]).to.be.closeTo((west + east) / 2, 1)
+      expect(map.getView().getCenter()[1]).to.be.closeTo((south + north) / 2, 1)
+    })
+
+    it('returns to the workflow view on Recenter', async function () {
+      const map = await renderMap({ geoJSON: pointSubject, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(9))
+      act(() => {
+        map.getView().setZoom(12)
+        map.getView().setRotation(0)
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Recenter to features' }))
+      expect(map.getView().getZoom()).to.equal(9)
+      expect(map.getView().getRotation()).to.be.closeTo(Math.PI / 2, 1e-9)
+    })
+
+    it('opens as before when the workflow sets no view', async function () {
+      const map = await renderMap({ geoJSON: pointSubject })
+      await waitFor(() => expect(map.getView().getZoom()).to.be.above(0))
+      const view = map.getView()
+      expect([view.getMinZoom(), view.getMaxZoom(), view.getRotation()]).to.deep.equal([0, 28, 0])
+    })
+  })
+
+  describe('workflow control settings', function () {
+    const units = () => screen.queryByText('Units')
+    const coordinateSearch = () => screen.queryByRole('textbox', { name: 'Coordinates' })
+
+    it('shows the unit choice and the coordinate search when the workflow sets nothing', function () {
+      render(<GeoMapViewer />)
+      expect(units()).to.exist
+      expect(coordinateSearch()).to.exist
+    })
+
+    it('hides the unit choice alone when the workflow turns it off', function () {
+      render(<GeoMapViewer controls={{ units: false }} />)
+      expect(units()).to.not.exist
+      expect(coordinateSearch()).to.exist
+    })
+
+    it('hides the coordinate search alone when the workflow turns it off', function () {
+      render(<GeoMapViewer controls={{ coordinateSearch: false }} />)
+      expect(units()).to.exist
+      expect(coordinateSearch()).to.not.exist
+    })
+
+    it('hides both when the workflow turns both off', function () {
+      render(<GeoMapViewer controls={{ units: false, coordinateSearch: false }} />)
+      expect(units()).to.not.exist
+      expect(coordinateSearch()).to.not.exist
     })
   })
 
