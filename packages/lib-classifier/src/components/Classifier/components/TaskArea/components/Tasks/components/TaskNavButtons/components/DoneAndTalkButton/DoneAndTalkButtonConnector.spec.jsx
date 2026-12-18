@@ -1,6 +1,7 @@
 import { Provider } from 'mobx-react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import sinon from 'sinon'
 import zooTheme from '@zooniverse/grommet-theme'
 import { Grommet } from 'grommet'
 
@@ -14,9 +15,11 @@ describe('Components > DoneAndTalkButtonConnector', function () {
   const subject = classifierStore.subjects.active
   const step = classifierStore.workflowSteps.active
   const annotations = step.tasks.map(task => classification.annotation(task))
+  let openWindowStub
 
   describe('on click', function () {
     before(async function () {
+      openWindowStub = sinon.stub(window, 'open')
       render(
         <Grommet theme={zooTheme}>
           <Provider classifierStore={classifierStore}>
@@ -25,10 +28,14 @@ describe('Components > DoneAndTalkButtonConnector', function () {
         </Grommet>
       )
       const user = userEvent.setup()
-      const button = screen.getByRole('link', {
+      const button = screen.getByRole('button', {
         name: 'Done & Talk in a new tab'
       })
       await user.click(button)
+    })
+
+    after(function () {
+      openWindowStub.restore()
     })
 
     it('should create a default annotation for each task if there is not an annotation for that task', function () {
@@ -42,6 +49,12 @@ describe('Components > DoneAndTalkButtonConnector', function () {
 
     it('should complete the classification', function () {
       expect(classification.completed).to.equal(true)
+    })
+
+    it('should open Talk in the named tab', function () {
+      expect(openWindowStub.calledOnce).to.equal(true)
+      expect(openWindowStub.firstCall.args[1]).to.equal('zoo-talk')
+      expect(openWindowStub.firstCall.args).to.have.length(2)
     })
   })
 })
