@@ -28,6 +28,7 @@ const FixedButtonContainer = styled(Box)`
   position: fixed;
   bottom: 1em;
   right: 2.5em;
+  z-index: 10;
 `
 
 const UnorderedList = styled(Box)`
