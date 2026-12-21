@@ -4,7 +4,7 @@ import OSM from 'ol/source/OSM'
 import GeoTIFF from 'ol/source/GeoTIFF'
 import TileWMS from 'ol/source/TileWMS'
 import XYZ from 'ol/source/XYZ'
-import createTileLayer, { hillshadeStyle } from './createTileLayer'
+import createTileLayer, { DEFAULT_LIGHTING, hillshadeStyle } from './createTileLayer'
 import loadTileWithTimeout from './loadTileWithTimeout'
 
 describe('helpers > createTileLayer', function () {
@@ -158,7 +158,13 @@ describe('helpers > createTileLayer', function () {
     })
 
     it('lights the terrain from the northwest by default', function () {
-      expect(hillshadeStyle().variables).to.deep.equal({ azimuth: 315, elevation: 45 })
+      expect(hillshadeStyle().variables).to.deep.equal({ azimuth: 315, elevation: 45, exaggeration: 1 })
+      expect(hillshadeStyle().variables).to.deep.equal(DEFAULT_LIGHTING)
+    })
+
+    it('accepts new lighting on a hillshade layer', function () {
+      const layer = createTileLayer(descriptor)
+      expect(() => layer.updateStyleVariables({ azimuth: 90, elevation: 20, exaggeration: 2 })).to.not.throw()
     })
 
     it('leaves a cog without hillshade as a picture', function () {
