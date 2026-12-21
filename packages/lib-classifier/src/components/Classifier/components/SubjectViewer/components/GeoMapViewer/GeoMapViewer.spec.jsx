@@ -1,6 +1,7 @@
 import { composeStory } from '@storybook/react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import ScaleLine from 'ol/control/ScaleLine'
 import BaseTileLayer from 'ol/layer/BaseTile'
 import VectorLayer from 'ol/layer/Vector'
 import { transformExtent } from 'ol/proj'
@@ -467,6 +468,32 @@ describe('Component > GeoMapViewer', function () {
       render(<GeoMapViewer controls={{ coordinateSearch: false }} />)
       expect(units()).to.exist
       expect(coordinateSearch()).to.not.exist
+    })
+
+    it('hides the measure button when it is turned off', function () {
+      render(<GeoMapViewer controls={{ measure: false }} />)
+      expect(screen.queryByRole('button', { name: 'Measure distance' })).to.not.exist
+      expect(screen.getByRole('button', { name: 'Zoom in on subject' })).to.exist
+    })
+
+    it('removes the scale line when it is turned off', async function () {
+      let map = null
+      render(<GeoMapViewer controls={{ scale: false }} onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(map.getControls().getArray().some(control => control instanceof ScaleLine)).to.equal(false)
+    })
+
+    it('keeps the measure button and the scale line when nothing is turned off', async function () {
+      let map = null
+      render(<GeoMapViewer onMapReady={(olMap) => { map = olMap }} />)
+      await waitFor(() => expect(map).to.exist)
+      expect(screen.getByRole('button', { name: 'Measure distance' })).to.exist
+      expect(map.getControls().getArray().some(control => control instanceof ScaleLine)).to.equal(true)
+    })
+
+    it('names the map for a screen reader with the label it is given', function () {
+      render(<GeoMapViewer label='Image' />)
+      expect(screen.getByRole('region', { name: 'Image' })).to.exist
     })
 
     it('hides both when the workflow turns both off', function () {

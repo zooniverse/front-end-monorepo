@@ -1,6 +1,7 @@
 import { Map, View } from 'ol'
 import { Select } from 'ol/interaction'
 import { transform, transformExtent } from 'ol/proj'
+import Projection from 'ol/proj/Projection'
 import VectorSource from 'ol/source/Vector'
 import VectorLayer from 'ol/layer/Vector'
 import { geoJSONOptions } from './constants'
@@ -193,6 +194,21 @@ describe('helpers > loadGeoJSON', function () {
       loadGeoJSON({ map, source, select, data: pointCollection })
       const view = map.getView()
       expect([view.getMinZoom(), view.getMaxZoom(), view.getRotation()]).to.deep.equal([0, 28, 0])
+    })
+  })
+
+  describe('with a view measured in pixels', function () {
+    it('moves to the whole image when the subject names no place', function () {
+      const projection = new Projection({ code: 'image-pixels', units: 'pixels', extent: [0, 0, 2048, 1024] })
+      map.setView(new View({ projection, center: [0, 0], zoom: 0 }))
+      loadGeoJSON({ map, source, select, data: undefined, viewConfig: {} })
+      expect(map.getView().getAnimating()).to.equal(true)
+    })
+
+    it('leaves a map view where it is when the subject names no place', function () {
+      loadGeoJSON({ map, source, select, data: undefined, viewConfig: {} })
+      expect(map.getView().getAnimating()).to.equal(false)
+      expect(map.getView().getCenter()).to.deep.equal([0, 0])
     })
   })
 })
