@@ -53,6 +53,24 @@ describe('Component > Choices', function () {
     expect(choiceButtons[1]).to.equal(document.activeElement)
   })
 
+  it('should move focus with arrowDown while the filter panel is open', async function () {
+    const user = userEvent.setup({ delay: null })
+    render(
+      <Grommet theme={zooTheme}>
+        <Choices
+          filterOpen
+          filteredChoiceIds={task.choicesOrder}
+          task={task}
+        />
+      </Grommet>
+    )
+    await user.keyboard('{tab}')
+    const choiceButtons = screen.getAllByRole('menuitem')
+    expect(choiceButtons[0]).to.equal(document.activeElement)
+    await user.keyboard('{arrowDown}')
+    expect(choiceButtons[1]).to.equal(document.activeElement)
+  })
+
   it('should focus the previous ChoiceButton on arrowUp keyDown', async function () {
     const user = userEvent.setup({ delay: null })
     render(
