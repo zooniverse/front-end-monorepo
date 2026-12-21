@@ -393,6 +393,60 @@ describe('Component > GeoMapViewer', function () {
     })
   })
 
+  describe('subject view settings', function () {
+    const KNIFE_LAKE = [-91.05, 47.96, -90.97, 48.01]
+    const viewConfig = { bbox: KNIFE_LAKE, zoom: 9, minZoom: 5, maxZoom: 15, rotation: 90 }
+    const pointSubject = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [-91.0125, 47.9847] }, properties: {} }]
+    }
+
+    async function renderMap (props) {
+      let map = null
+      render(<GeoMapViewer onMapReady={(olMap) => { map = olMap }} {...props} />)
+      await waitFor(() => expect(map).to.exist)
+      return map
+    }
+
+    it('opens the map with the view the subject sets, over the workflow', async function () {
+      const view = { zoom: 11, minZoom: 7, maxZoom: 13, rotation: 180 }
+      const map = await renderMap({ geoJSON: { ...pointSubject, view }, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(11))
+      expect([map.getView().getMinZoom(), map.getView().getMaxZoom()]).to.deep.equal([7, 13])
+      expect(map.getView().getRotation()).to.be.closeTo(Math.PI, 1e-9)
+    })
+
+    it('leaves the settings the subject does not name to the workflow', async function () {
+      const map = await renderMap({ geoJSON: { ...pointSubject, view: { zoom: 11 } }, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(11))
+      expect([map.getView().getMinZoom(), map.getView().getMaxZoom()]).to.deep.equal([5, 15])
+      expect(map.getView().getRotation()).to.be.closeTo(Math.PI / 2, 1e-9)
+    })
+
+    it('opens with the view the subject sets when the workflow sets none', async function () {
+      const map = await renderMap({ geoJSON: { ...pointSubject, view: { zoom: 11, rotation: 180 } } })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(11))
+      expect(map.getView().getRotation()).to.be.closeTo(Math.PI, 1e-9)
+    })
+
+    it('draws the map in the projection the subject sets', async function () {
+      const map = await renderMap({ geoJSON: { ...pointSubject, view: { projection: 'EPSG:3031' } }, viewConfig })
+      expect(map.getView().getProjection().getCode()).to.equal('EPSG:3031')
+    })
+
+    it('returns to the subject view on Recenter', async function () {
+      const map = await renderMap({ geoJSON: { ...pointSubject, view: { zoom: 11, rotation: 180 } }, viewConfig })
+      await waitFor(() => expect(map.getView().getZoom()).to.equal(11))
+      act(() => {
+        map.getView().setZoom(8)
+        map.getView().setRotation(0)
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Recenter to features' }))
+      expect(map.getView().getZoom()).to.equal(11)
+      expect(map.getView().getRotation()).to.be.closeTo(Math.PI, 1e-9)
+    })
+  })
+
   describe('workflow control settings', function () {
     const units = () => screen.queryByText('Units')
     const coordinateSearch = () => screen.queryByRole('textbox', { name: 'Coordinates' })
