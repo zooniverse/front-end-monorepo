@@ -1,6 +1,6 @@
 import { Box } from 'grommet'
 import { observer } from 'mobx-react'
-import { arrayOf, bool, func, number, shape, string } from 'prop-types'
+import { arrayOf, bool, func, number, object, oneOfType, shape, string } from 'prop-types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styled from 'styled-components'
 import GeoJSON from 'ol/format/GeoJSON'
@@ -81,6 +81,7 @@ function GeoMapViewer({
   controls = undefined,
   geoDrawingTask,
   geoJSON = undefined,
+  label = undefined,
   lighting = undefined,
   onFeaturesChange = undefined,
   onMapExtentChange = undefined,
@@ -121,9 +122,11 @@ function GeoMapViewer({
   // Sparse boolean[] keyed by overlay index; undefined means visible.
   const [overlayVisibility, setOverlayVisibility] = useState([])
 
-  // Both controls show unless the workflow turns one off.
+  // Each control shows unless it is turned off.
   const showUnits = controls?.units !== false
   const showCoordinateSearch = controls?.coordinateSearch !== false
+  const showMeasure = controls?.measure !== false
+  const showScale = controls?.scale !== false
 
   // View settings inherit: default < workflow < subject.
   const resolvedView = useMemo(() => (
@@ -132,6 +135,10 @@ function GeoMapViewer({
 
   const { map, source, layer, scaleLine, overlays, baseLayer } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex, resolvedView.projection)
   const { atMaxZoom, atMinZoom } = useZoomLimits(map)
+
+  useEffect(() => {
+    if (map && scaleLine && !showScale) map.removeControl(scaleLine)
+  }, [map, scaleLine, showScale])
   const tileLoadStatus = useTileLoadStatus(baseLayer)
 
   const { select, translate } = useMapSelection({
@@ -320,7 +327,7 @@ function GeoMapViewer({
       <ControlsBox align='end'>
         <ZoomInButton disabled={atMaxZoom} onClick={() => handleZoom(1)} />
         <ZoomOutButton disabled={atMinZoom} onClick={() => handleZoom(-1)} />
-        <MeasureButton active={isMeasureModeActive} onClick={handleToggleMeasureMode} />
+        {showMeasure && <MeasureButton active={isMeasureModeActive} onClick={handleToggleMeasureMode} />}
         <LayerControl
           layers={tileLayers}
           activeIndex={currentLayerIndex}
@@ -340,7 +347,7 @@ function GeoMapViewer({
       </ControlsBox>
       <MapContainer
         ref={containerRef}
-        aria-label={t('SubjectViewer.GeoMapViewer.mapLabel')}
+        aria-label={label ?? t('SubjectViewer.GeoMapViewer.mapLabel')}
         role='region'
         className='map-container'
         tabIndex={0}
@@ -361,12 +368,13 @@ function GeoMapViewer({
 }
 
 GeoMapViewer.propTypes = {
-  controls: shape({ coordinateSearch: bool, units: bool }),
+  controls: shape({ coordinateSearch: bool, measure: bool, scale: bool, units: bool }),
   geoDrawingTask: shape({
     tools: arrayOf(shape({ type: string.isRequired, label: string, color: string })),
     type: string.isRequired
   }),
   geoJSON: shape({}),
+  label: string,
   lighting: shape({ azimuth: number, elevation: number, exaggeration: number }),
   onFeaturesChange: func,
   onMapExtentChange: func,
@@ -398,7 +406,7 @@ GeoMapViewer.propTypes = {
     bbox: arrayOf(number),
     maxZoom: number,
     minZoom: number,
-    projection: string,
+    projection: oneOfType([string, object]),
     rotation: number,
     zoom: number
   })

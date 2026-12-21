@@ -13,6 +13,11 @@ function getSubjectExtent(bbox, { dataProjection, featureProjection }) {
   return transformExtent(bbox, dataProjection, featureProjection)
 }
 
+function getPixelExtent(view) {
+  const projection = view.getProjection()
+  return projection.getUnits() === 'pixels' ? projection.getExtent() : null
+}
+
 function applyViewLimits(view, { minZoom = OL_MIN_ZOOM, maxZoom = OL_MAX_ZOOM, rotation = 0 }) {
   view.setMinZoom(minZoom)
   view.setMaxZoom(maxZoom)
@@ -39,7 +44,7 @@ export default function loadGeoJSON({
 
   applyViewLimits(map.getView(), viewConfig)
   const subjectExtent = getSubjectExtent(viewConfig.bbox, options)
-  const viewExtent = subjectExtent || (features.length ? source.getExtent() : null)
+  const viewExtent = subjectExtent || (features.length ? source.getExtent() : null) || getPixelExtent(map.getView())
   if (subjectExtent) constrainMapToExtent(map, subjectExtent, viewConfig)
   if (viewExtent) {
     fitViewToExtent(map, viewExtent, ZOOM_ANIMATION_DURATION_MS, viewConfig.zoom)
