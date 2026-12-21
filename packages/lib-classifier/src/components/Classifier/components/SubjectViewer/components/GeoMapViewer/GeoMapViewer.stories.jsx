@@ -159,6 +159,24 @@ export const WorkflowViewSettings = {
   }
 }
 
+export const SubjectViewOverrides = {
+  args: {
+    viewConfig: WorkflowViewSettings.args.viewConfig,
+    geoJSON: {
+      type: 'FeatureCollection',
+      bbox: [-90.60, 47.90, -90.50, 47.95],
+      view: { zoom: 13, minZoom: 10 },
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-90.55, 47.925] },
+          properties: {}
+        }
+      ]
+    }
+  }
+}
+
 export const WorkflowControlSettings = {
   args: {
     controls: { units: false, coordinateSearch: false }

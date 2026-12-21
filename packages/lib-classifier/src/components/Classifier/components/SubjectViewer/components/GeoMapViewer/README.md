@@ -136,6 +136,8 @@ A `hillshade` layer is lit from the northwest, 45 degrees above the horizon, wit
 - `rotation` (number): how the map is turned, in degrees clockwise. Default: `0`, north up.
 - `projection` (string): the projection the map is drawn in. Default: Web Mercator (`EPSG:3857`). The one other supported value is `EPSG:3031` (Antarctic Polar Stereographic), for projects near the South Pole, where Web Mercator cannot draw the map.
 
+A subject can override any of these settings with its own [`view`](#view-1).
+
 The Recenter button returns the map to this opening view.
 
 ```javascript
@@ -217,6 +219,17 @@ A subject can also preload features (for example, a point for volunteers to repo
     "country": "United States of America",
     "locality": "Along US Rt. 276, ca. 2.5 mi. S of Jct. with Blue Ridge Parkway."
   }
+}
+```
+
+#### view
+
+`view` is an optional object of view settings for this one subject, with the same names as the workflow's `subject_viewer_config.view` (`zoom`, `minZoom`, `maxZoom`, `rotation`, `projection`). A setting the subject names wins over the workflow's, and a setting it leaves out comes from the workflow, then the built in default. The subject's box is its GeoJSON `bbox`, not a setting inside `view`.
+
+```json
+"view": {
+  "zoom": 11,
+  "rotation": 45
 }
 ```
 
