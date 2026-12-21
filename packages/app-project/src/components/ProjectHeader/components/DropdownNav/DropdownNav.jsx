@@ -16,6 +16,7 @@ const StyledOrganizationHeading = styled(SpacedText)`
 `
 
 const StyledAnchor = styled(Anchor)`
+  display: block;
   padding: 10px 20px;
   text-shadow: 0 2px 2px rgba(0, 0, 0, 0.22);
   &:focus,
@@ -116,7 +117,7 @@ function DropdownNav({
       background='brand'
       elevation='medium'
     >
-      <Box as='ul' pad='0' align='center'>
+      <Box as='ul' pad='0' align='stretch'>
         {navLinks?.map(navLink => (
           <NavItem key={navLink.href} navLink={navLink} />
         ))}
