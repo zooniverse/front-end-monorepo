@@ -72,6 +72,12 @@ describe('Models > JSONData', function () {
     expect(getSnapshot(geoData).bbox).to.deep.equal(bbox)
   })
 
+  it('should preserve the GeoJSON georeference_image', function () {
+    const image = { url: 'https://foo.bar/image.tif', width: 2048, height: 1024 }
+    const geoData = JSONData.create({ ...geoJSONSnapshot, georeference_image: image })
+    expect(getSnapshot(geoData).georeference_image).to.deep.equal(image)
+  })
+
   it('should preserve the GeoJSON view', function () {
     const view = { zoom: 11, rotation: 45 }
     const geoData = JSONData.create({ ...geoJSONSnapshot, view })
