@@ -17,7 +17,9 @@ function ConfirmModal ({
   return (
     <Modal
       active
+      closeFn={onClose}
       modal={false}
+      trapFocus
     >
       <Paragraph
         margin={{ bottom: 'medium' }}
