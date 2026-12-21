@@ -1,4 +1,5 @@
-import { storeMapper } from './GeoMapViewerContainer'
+import { render, screen } from '@testing-library/react'
+import { GeoMapPanes, imageViewerProps, storeMapper } from './GeoMapViewerContainer'
 import WorkflowConfiguration from '@store/WorkflowStore/Workflow/WorkflowConfiguration'
 
 function buildStore (overrides = {}) {
@@ -157,5 +158,48 @@ describe('Component > GeoMapViewerContainer > storeMapper', function () {
     expect(result.loadingState).to.equal('loading')
     expect(result.activeStepTasks).to.equal(activeStepTasks)
     expect(result.latest).to.deep.equal({ foo: 'bar' })
+  })
+})
+
+describe('Component > GeoMapViewerContainer > imageViewerProps', function () {
+  const image = { url: 'https://foo.bar/image.tif', width: 2048, height: 1024 }
+
+  it('shows the image as the one base layer of a map viewer', function () {
+    expect(imageViewerProps(image).tileLayers).to.deep.equal([{ type: 'cog', url: image.url }])
+  })
+
+  it('measures the image in its own pixels', function () {
+    const { projection } = imageViewerProps(image).viewConfig
+    expect(projection.getUnits()).to.equal('pixels')
+    expect(projection.getExtent()).to.deep.equal([0, 0, 2048, 1024])
+  })
+
+  it('has nothing to show without the image address and size', function () {
+    expect(imageViewerProps(undefined)).to.equal(null)
+    expect(imageViewerProps({ url: image.url })).to.equal(null)
+    expect(imageViewerProps({ width: 2048, height: 1024 })).to.equal(null)
+  })
+})
+
+describe('Component > GeoMapViewerContainer > GeoMapPanes', function () {
+  const geoJSON = { type: 'FeatureCollection', features: [] }
+  const georeferenceImage = { url: 'https://foo.bar/image.tif', width: 2048, height: 1024 }
+  const regions = () => screen.getAllByRole('region').map(region => region.getAttribute('aria-label'))
+
+  it('shows the single map for a subject with no image to georeference', function () {
+    render(<GeoMapPanes geoJSON={geoJSON} />)
+    expect(regions()).to.deep.equal(['Interactive map'])
+  })
+
+  it('shows the map and the image, in that order, for a subject with an image to georeference', function () {
+    render(<GeoMapPanes geoJSON={{ ...geoJSON, georeference_image: georeferenceImage }} />)
+    expect(regions()).to.deep.equal(['Interactive map', 'Image'])
+  })
+
+  it('gives the image its own zoom buttons and none of the map-only controls', function () {
+    render(<GeoMapPanes geoJSON={{ ...geoJSON, georeference_image: georeferenceImage }} />)
+    expect(screen.getAllByRole('button', { name: 'Zoom in on subject' })).to.have.lengthOf(2)
+    expect(screen.getAllByRole('button', { name: 'Measure distance' })).to.have.lengthOf(1)
+    expect(screen.getAllByText('Units')).to.have.lengthOf(1)
   })
 })
