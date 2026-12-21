@@ -224,6 +224,22 @@ A subject can also preload features (for example, a point for volunteers to repo
 }
 ```
 
+#### georeference_image
+
+`georeference_image` is an optional image for the volunteer to georeference against the map, such as an air photo:
+
+```json
+"georeference_image": {
+  "url": "https://example.com/air-photo.tif",
+  "width": 2048,
+  "height": 2048
+}
+```
+
+`url` is a cloud optimized GeoTIFF, and `width` and `height` are its size in pixels.
+
+A subject that carries one opens in two even panes, each a GeoMapViewer that pans and zooms on its own: the map on the left and the image on the right. The image has no place on the map yet, so its viewer measures in the image's own pixels and shows no scale line, measure button, unit choice or coordinate search. A subject without one shows the single map.
+
 #### view
 
 `view` is an optional object of view settings for this one subject, with the same names as the workflow's `subject_viewer_config.view` (`zoom`, `minZoom`, `maxZoom`, `rotation`, `projection`). A setting the subject names wins over the workflow's, and a setting it leaves out comes from the workflow, then the built in default. The subject's box is its GeoJSON `bbox`, not a setting inside `view`.
