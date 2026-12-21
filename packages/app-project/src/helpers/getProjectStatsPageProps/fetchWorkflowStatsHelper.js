@@ -57,14 +57,8 @@ function statsHost(env) {
   }
 }
 
-/* Theoretically ERAS stats data can be fetched for more than one workflow at a time, but
-the response combines count all together per day, and we need separation to calc ETC per workflow */
-async function fetchWorkflowClassificationStats(workflowID, env) {
-  const host = statsHost(env)
-
-  const today = new Date()
-
-  // Subtract one day because today's stats bucket is still accumulating (always UTC)
+/* Last day of stats to include, as YYYY-MM-DD (UTC). Today's bucket is still accumulating. */
+export function getStatsEndDate(today = new Date()) {
   const yesterdayUTC = new Date(
     Date.UTC(
       today.getUTCFullYear(),
@@ -72,8 +66,16 @@ async function fetchWorkflowClassificationStats(workflowID, env) {
       today.getUTCDate() - 1
     )
   )
+  return yesterdayUTC.toISOString().substring(0, 10)
+}
 
-  const endDate = yesterdayUTC.toISOString().substring(0, 10)
+/* Theoretically ERAS stats data can be fetched for more than one workflow at a time, but
+the response combines count all together per day, and we need separation to calc ETC per workflow */
+async function fetchWorkflowClassificationStats(workflowID, env) {
+  const host = statsHost(env)
+
+  const today = new Date()
+  const endDate = getStatsEndDate(today)
 
   // Get date of two weeks ago (always UTC)
   const twoWeeksAgoUTC = new Date(
@@ -99,11 +101,29 @@ async function fetchWorkflowClassificationStats(workflowID, env) {
   }
 }
 
+/*
+ * ERAS only returns days that have classifications, so count every day from the first
+ * day with stats through endDate (inclusive), including days with no classifications.
+ */
+function countStatsDays(erasData, endDate) {
+  const periods = erasData.data
+    .map(day => Date.parse(day.period))
+    .filter(Number.isFinite)
+  if (periods.length === 0) return 0
+
+  const first = new Date(Math.min(...periods))
+  const firstDayUTC = Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), first.getUTCDate())
+  const lastDayUTC = Date.parse(endDate) // 'YYYY-MM-DD' is parsed as UTC
+  const days = Math.round((lastDayUTC - firstDayUTC) / 86400000) + 1
+
+  return Math.max(erasData.data.length, days)
+}
+
 /**
  * Calculating estimated time to completion (ETC). See original PFE file https://github.com/zooniverse/Panoptes-Front-End/blob/ed9c64d698e0f846bd3b998383dbe785f6247594/app/pages/project/stats/stats.jsx#L231
  * Returns estimate number of days based on ERAS query excluding the current day because it's not over yet.
  */
-function calcDaysToCompletion(erasData, workflow) {
+export function calcDaysToCompletion(erasData, workflow, endDate) {
   if (workflow.completeness === 1) return null
 
   let numDays = undefined
@@ -112,7 +132,7 @@ function calcDaysToCompletion(erasData, workflow) {
   // multiplied by the number of classifications required to retire a subject
   const totalCount = workflow.subjects_count * workflow.retirement.options.count
 
-  const dataLength = erasData.data.length // number of days the workflow has stats for
+  const dataLength = countStatsDays(erasData, endDate) // number of days the workflow has stats for, including days with none
 
   if (dataLength > 0) {
     // Estimate number of days needed to achieve the classification counts to retire remaining subjects
@@ -172,7 +192,7 @@ async function fetchWorkflowStatsHelper(language = 'en', workflowIDs, env, workf
     const workflowERASData = await fetchWorkflowClassificationStats(workflow.id, env)
 
     if (workflowERASData?.data) {
-      const workflowETC = calcDaysToCompletion(workflowERASData, workflow) ?? null
+      const workflowETC = calcDaysToCompletion(workflowERASData, workflow, getStatsEndDate()) ?? null
       const workflowCompleteness = calcCompleteness(workflow)
       const workflowWithETC = {
         ...workflow,
