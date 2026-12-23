@@ -29,6 +29,9 @@ function DeleteButton({
   const { scale } = useSVGContext()
   const focusColor = theme.global.colors[theme.global.colors.focus]
   const radius = (window?.innerWidth < 900) ? 5 : 8
+  // The button is scaled in user units, so keep an invisible pointer target
+  // large enough to meet the 24 CSS px minimum target size (WCAG 2.2).
+  const hitRadius = Math.max(2 * radius, 12)
   const { x, y } = mark.deleteButtonPosition(scale)
 
   function onKeyDown(event) {
@@ -55,6 +58,7 @@ function DeleteButton({
       tabIndex='-1'
       transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${1 / scale})`}
     >
+      <circle r={hitRadius} fill='transparent' stroke='transparent' />
       <DeleteIcon radius={radius} />
     </StyledGroup>
   )

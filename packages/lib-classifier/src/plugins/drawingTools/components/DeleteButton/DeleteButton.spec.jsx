@@ -22,6 +22,29 @@ describe('Drawing tools > DeleteButton', () => {
 
     expect(deleteButton).to.exist
   })
+
+  it('should have a pointer target large enough to tap', function () {
+    const mockMark = {
+      deleteButtonPosition: sinon.stub().returns({ x: 30, y: 20 })
+    }
+
+    render(
+      <svg xmlns='http://www.w3.org/2000/svg'>
+        <DeleteButton label='Delete' mark={mockMark} />
+      </svg>
+    )
+
+    const deleteButton = screen.getByRole('button', {
+      name: /delete/i
+    })
+    const radii = Array.from(deleteButton.querySelectorAll('circle'))
+      .map(circle => Number(circle.getAttribute('r')))
+    const largestRadius = Math.max(...radii)
+
+    // WCAG 2.2 target size minimum (24 CSS px) needs a hit area in user units
+    // larger than the visible icon, so the target is not scaled down with the image.
+    expect(largestRadius, `expected ${largestRadius} to be at least 12`).to.be.at.least(12)
+  })
 })
 
 // import { Point } from '@plugins/drawingTools/models/marks'
