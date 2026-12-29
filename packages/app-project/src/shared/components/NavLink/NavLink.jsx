@@ -1,6 +1,7 @@
 import { bool, elementType, object, oneOfType, shape, string } from 'prop-types'
 import { SpacedText } from '@zooniverse/react-components'
-import { Anchor } from 'grommet'
+import { Anchor, Box } from 'grommet'
+import { ShareRounded } from 'grommet-icons'
 import Link from 'next/link'
 import styled from 'styled-components'
 
@@ -15,13 +16,19 @@ function NavLink({
   weight,
   ...anchorProps
 }) {
-  const { externalLink = false, href, text } = link
+  const { externalIcon = false, externalLink = false, href, text } = link
 
-  const label = (
+  const linkText = (
     <StyledSpacedText color={color} weight={weight}>
       {text}
     </StyledSpacedText>
   )
+  const label = externalIcon ? (
+    <Box direction='row' align='center' gap='xsmall'>
+      {linkText}
+      <ShareRounded aria-hidden='true' color={color} size='small' />
+    </Box>
+  ) : linkText
 
   // We don't want to use next/link for external webpages, aka external routes
   // Zooniverse routes that use PFE are considered external!
@@ -52,6 +59,7 @@ NavLink.propTypes = {
   color: oneOfType([object, string]),
   link: shape({
     as: string,
+    externalIcon: bool,
     externalLink: bool,
     href: string,
     text: string

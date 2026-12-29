@@ -47,7 +47,8 @@ export default function useProjectNavigation() {
     links.splice(0, 2, {
       href: `${redirect.replace(/\/+$/, '')}/classify`,
       text: t('ProjectHeader.classify'),
-      externalLink: true
+      externalLink: true,
+      externalIcon: true
     })
   }
 

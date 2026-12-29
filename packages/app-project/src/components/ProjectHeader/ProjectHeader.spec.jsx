@@ -200,6 +200,11 @@ describe('Component > ProjectHeader', function () {
       expect(navLinks[0].textContent).to.equal('ProjectHeader.classify')
       expect(navLinks[0].href).to.equal('http://sunspotter.org/#/classify')
     })
+
+    it('should show an external link icon on the classify link only', function () {
+      const withIcon = navLinks.filter(link => link.querySelector('svg'))
+      expect(withIcon).to.deep.equal([navLinks[0]])
+    })
   })
 
   describe('with an organization', function () {
