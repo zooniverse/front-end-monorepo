@@ -1,10 +1,13 @@
 import asyncStates from '@zooniverse/async-states'
 import { Box } from 'grommet'
 import { observer } from 'mobx-react'
-import { func } from 'prop-types'
-import { useEffect } from 'react'
+import Projection from 'ol/proj/Projection'
+import { func, number, shape, string } from 'prop-types'
+import { useEffect, useMemo } from 'react'
+import styled from 'styled-components'
 
 import { useStores, useSubjectJSON } from '@hooks'
+import { useTranslation } from '@translations/i18n'
 import GeoMapViewer from './GeoMapViewer'
 import ReferenceData from './components/ReferenceData'
 
@@ -46,6 +49,48 @@ export function storeMapper(classifierStore) {
 }
 
 const DEFAULT_HANDLER = () => true
+
+const IMAGE_CONTROLS = { coordinateSearch: false, measure: false, scale: false, units: false }
+
+export function imageViewerProps (image) {
+  const { url, width, height } = image ?? {}
+  if (!url || !width || !height) return null
+  return {
+    tileLayers: [{ type: 'cog', url }],
+    viewConfig: { projection: new Projection({ code: 'image-pixels', units: 'pixels', extent: [0, 0, width, height] }) }
+  }
+}
+
+const Panes = styled.div`
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: 100%;
+`
+
+export function GeoMapPanes ({ geoJSON = undefined, ...mapProps }) {
+  const { t } = useTranslation('components')
+  const image = useMemo(() => imageViewerProps(geoJSON?.georeference_image), [geoJSON])
+
+  return (
+    <Panes>
+      <GeoMapViewer geoJSON={geoJSON} {...mapProps} />
+      {image && (
+        <GeoMapViewer
+          controls={IMAGE_CONTROLS}
+          label={t('SubjectViewer.GeoMapViewer.imageLabel')}
+          {...image}
+        />
+      )}
+    </Panes>
+  )
+}
+
+GeoMapPanes.propTypes = {
+  geoJSON: shape({
+    georeference_image: shape({ url: string, width: number, height: number })
+  })
+}
 
 function GeoMapViewerContainer ({
   onError = DEFAULT_HANDLER,
@@ -128,7 +173,7 @@ function GeoMapViewerContainer ({
   return (
     <Box fill>
       {referenceData && <ReferenceData data={referenceData} />}
-      <GeoMapViewer
+      <GeoMapPanes
         controls={controls}
         geoDrawingTask={geoDrawingTask}
         geoJSON={geoJSONData}
