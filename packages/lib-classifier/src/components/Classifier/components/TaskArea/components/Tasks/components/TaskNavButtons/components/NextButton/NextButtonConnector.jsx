@@ -23,7 +23,10 @@ function storeMapper(classifierStore) {
 
       requestAnimationFrame(() => {
         const taskArea = document.querySelector('.classifier-task-area')
-        taskArea?.focus()
+        // Keep focus if a task control inside the area already has it, e.g. an autoFocused text task.
+        if (!taskArea?.contains(document.activeElement) || document.activeElement === taskArea) {
+          taskArea?.focus()
+        }
         if (taskArea?.getBoundingClientRect().top < 0) {
           taskArea.scrollIntoView({ block: 'start' })
         }
