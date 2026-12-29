@@ -19,6 +19,11 @@ const SubjectGroup = types
     // }
     const newSnapshot = Object.assign({}, snapshot)
     newSnapshot.subjectIds = snapshot?.metadata?.['#group_subject_ids']?.split('-') || []
+    // Multi-image subjects send every image. Keep the first image of each subject.
+    const locationsPerSubject = snapshot?.locations?.length / newSnapshot.subjectIds.length
+    if (locationsPerSubject > 1) {
+      newSnapshot.locations = snapshot.locations.filter((location, index) => index % locationsPerSubject === 0)
+    }
     return newSnapshot
   })
 
