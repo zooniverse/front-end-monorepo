@@ -181,7 +181,7 @@ describe('SurveyTask with user clicks', function () {
       doneButton = buttons.find( button => button.textContent === 'Done')
 
       // confirm the Done & Talk and Done buttons are enabled after a choice is selected
-      const doneAndTalkLink = screen.getByRole('link', {
+      const doneAndTalkLink = screen.getByRole('button', {
         name: 'Done & Talk in a new tab'
       })
       expect(doneAndTalkLink).to.exist
