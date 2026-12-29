@@ -71,17 +71,28 @@ describe('Component > GeoMapViewerContainer > storeMapper', function () {
     expect(result.tileLayers).to.deep.equal([])
   })
 
-  it('forwards projection from a real WorkflowConfiguration as the projection prop', function () {
+  it('forwards view from a real WorkflowConfiguration as the viewConfig prop', function () {
+    const view = { projection: 'EPSG:3031', bbox: [162, -77.8, 163, -77.5], zoom: 9, minZoom: 5, maxZoom: 15, rotation: 90 }
     const configuration = WorkflowConfiguration.create({
       subject_viewer: 'geoMap',
-      subject_viewer_config: { projection: 'EPSG:3031' }
+      subject_viewer_config: { view }
     })
     const result = storeMapper(buildStore({ workflows: { active: { configuration } } }))
-    expect(result.projection).to.equal('EPSG:3031')
+    expect(result.viewConfig).to.deep.equal(view)
   })
 
-  it('leaves projection undefined when the workflow chooses none', function () {
-    expect(storeMapper(buildStore()).projection).to.equal(undefined)
+  it('forwards controls from a real WorkflowConfiguration as the controls prop', function () {
+    const controls = { units: false, coordinateSearch: false }
+    const configuration = WorkflowConfiguration.create({
+      subject_viewer: 'geoMap',
+      subject_viewer_config: { controls }
+    })
+    const result = storeMapper(buildStore({ workflows: { active: { configuration } } }))
+    expect(result.controls).to.deep.equal(controls)
+  })
+
+  it('leaves viewConfig undefined when the workflow sets no view', function () {
+    expect(storeMapper(buildStore()).viewConfig).to.equal(undefined)
   })
 
   it('forwards overlay_layers from subject_viewer_config as the overlayLayers prop', function () {

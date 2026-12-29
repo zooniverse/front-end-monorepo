@@ -143,4 +143,56 @@ describe('helpers > loadGeoJSON', function () {
   it('returns null when there is no data', function () {
     expect(loadGeoJSON({ map, source, select, data: null })).to.equal(null)
   })
+
+  describe('with view settings', function () {
+    const bbox = [-91.05, 47.96, -90.97, 48.01]
+    const center = transform([-91.01, 47.985], 'EPSG:4326', 'EPSG:3857')
+
+    it('opens at the set zoom, centered on the bbox', function () {
+      loadGeoJSON({ map, source, select, data: pointCollection, viewConfig: { bbox, zoom: 9 } })
+      const view = map.getView()
+      expect(view.getZoom()).to.equal(9)
+      expect(view.getCenter()[0]).to.be.closeTo(center[0], 1)
+    })
+
+    it('limits how far the volunteer can zoom in and out', function () {
+      loadGeoJSON({ map, source, select, data: pointCollection, viewConfig: { bbox, minZoom: 5, maxZoom: 15 } })
+      expect(map.getView().getMinZoom()).to.equal(5)
+      expect(map.getView().getMaxZoom()).to.equal(15)
+    })
+
+    it('lets the set zoom sit further out than the whole bbox', function () {
+      loadGeoJSON({ map, source, select, data: pointCollection, viewConfig: { bbox, zoom: 4 } })
+      expect(map.getView().getZoom()).to.equal(4)
+    })
+
+    it('turns the map by the set rotation, in degrees clockwise', function () {
+      loadGeoJSON({ map, source, select, data: pointCollection, viewConfig: { bbox, rotation: 90 } })
+      expect(map.getView().getRotation()).to.be.closeTo(Math.PI / 2, 1e-9)
+    })
+
+    it('turns the map by a small rotation without snapping back to north', function () {
+      map.setView(new View({ center: [0, 0], zoom: 1, constrainRotation: false }))
+      loadGeoJSON({ map, source, select, data: pointCollection, viewConfig: { bbox, rotation: 3 } })
+      expect(map.getView().getRotation()).to.be.closeTo((3 * Math.PI) / 180, 1e-9)
+    })
+
+    it('applies the zoom limits when there is no bbox', function () {
+      loadGeoJSON({ map, source, select, data: pointCollection, viewConfig: { minZoom: 5, maxZoom: 15, zoom: 9 } })
+      const view = map.getView()
+      expect([view.getMinZoom(), view.getMaxZoom(), view.getZoom()]).to.deep.equal([5, 15, 9])
+    })
+
+    it('opens on the bbox when the subject has no data', function () {
+      loadGeoJSON({ map, source, select, data: null, viewConfig: { bbox, zoom: 9 } })
+      expect(map.getView().getZoom()).to.equal(9)
+      expect(map.get('subjectExtent')).to.exist
+    })
+
+    it('leaves the zoom limits open when no settings are given', function () {
+      loadGeoJSON({ map, source, select, data: pointCollection })
+      const view = map.getView()
+      expect([view.getMinZoom(), view.getMaxZoom(), view.getRotation()]).to.deep.equal([0, 28, 0])
+    })
+  })
 })

@@ -28,18 +28,20 @@ export function storeMapper(classifierStore) {
   const tileLayers = Array.isArray(configuredTileLayers) ? configuredTileLayers : EMPTY_TILE_LAYERS
   const configuredOverlayLayers = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.overlay_layers
   const overlayLayers = Array.isArray(configuredOverlayLayers) ? configuredOverlayLayers : EMPTY_OVERLAY_LAYERS
-  const projection = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.projection
+  const controls = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.controls
+  const viewConfig = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.view
 
   const latest = subject?.stepHistory.latest
 
   return {
     activeStepTasks,
+    controls,
     latest,
     loadingState,
     overlayLayers,
-    projection,
     subject,
-    tileLayers
+    tileLayers,
+    viewConfig
   }
 }
 
@@ -51,12 +53,13 @@ function GeoMapViewerContainer ({
 }) {
   const {
     activeStepTasks,
+    controls,
     latest,
     loadingState,
     overlayLayers,
-    projection,
     subject,
-    tileLayers
+    tileLayers,
+    viewConfig
   } = useStores(storeMapper)
   const {
     data,
@@ -126,10 +129,11 @@ function GeoMapViewerContainer ({
     <Box fill>
       {referenceData && <ReferenceData data={referenceData} />}
       <GeoMapViewer
+        controls={controls}
         geoDrawingTask={geoDrawingTask}
         geoJSON={geoJSONData}
         overlayLayers={overlayLayers}
-        projection={projection}
+        viewConfig={viewConfig}
         subjectId={subject.id}
         tileLayers={tileLayers}
         onFeaturesChange={handleFeaturesChange}

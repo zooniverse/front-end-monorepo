@@ -5,27 +5,47 @@ import { geoJSONOptions, ZOOM_ANIMATION_DURATION_MS } from './constants'
 import constrainMapToExtent from './extentConstraint'
 import { fitViewToExtent, selectFirstFeature } from './mapSelection'
 
-function getSubjectExtent(data, { dataProjection, featureProjection }) {
-  if (!Array.isArray(data.bbox) || data.bbox.length !== 4) return null
-  return transformExtent(data.bbox, dataProjection, featureProjection)
+const OL_MIN_ZOOM = 0
+const OL_MAX_ZOOM = 28
+
+function getSubjectExtent(bbox, { dataProjection, featureProjection }) {
+  if (!Array.isArray(bbox) || bbox.length !== 4) return null
+  return transformExtent(bbox, dataProjection, featureProjection)
 }
 
-// Returns the subject bbox extent the view is constrained to, or null when the subject has none.
-export default function loadGeoJSON({ map, source, select, measure, data, autoSelect = true }) {
+function applyViewLimits(view, { minZoom = OL_MIN_ZOOM, maxZoom = OL_MAX_ZOOM, rotation = 0 }) {
+  view.setMinZoom(minZoom)
+  view.setMaxZoom(maxZoom)
+  view.setRotation((rotation * Math.PI) / 180)
+}
+
+// Returns the bbox extent the view is constrained to, or null when no bbox is set.
+export default function loadGeoJSON({
+  map,
+  source,
+  select,
+  measure,
+  data,
+  autoSelect = true,
+  viewConfig = { bbox: data?.bbox }
+}) {
   if (!map || !source) return null
   measure?.clear?.()
   source.clear()
-  if (!data) return null
 
-  const format = new GeoJSON()
   const options = geoJSONOptions(map)
-  const features = format.readFeatures(data, options)
+  const features = data ? new GeoJSON().readFeatures(data, options) : []
   source.addFeatures(features)
-  const subjectExtent = getSubjectExtent(data, options)
+
+  applyViewLimits(map.getView(), viewConfig)
+  const subjectExtent = getSubjectExtent(viewConfig.bbox, options)
   const viewExtent = subjectExtent || (features.length ? source.getExtent() : null)
-  if (!viewExtent) return null
-  if (subjectExtent) constrainMapToExtent(map, subjectExtent)
-  fitViewToExtent(map, viewExtent, ZOOM_ANIMATION_DURATION_MS)
+  if (subjectExtent) constrainMapToExtent(map, subjectExtent, viewConfig)
+  if (viewExtent) {
+    fitViewToExtent(map, viewExtent, ZOOM_ANIMATION_DURATION_MS, viewConfig.zoom)
+  } else if (viewConfig.zoom !== undefined) {
+    map.getView().setZoom(viewConfig.zoom)
+  }
   if (autoSelect) selectFirstFeature(select, features)
   return subjectExtent
 }
