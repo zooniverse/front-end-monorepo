@@ -1,5 +1,5 @@
 /*
-deleteUserMedia() is a function for _deleting_ Panoptes user data related to
+deleteUserMedia() is a function for _deleting_ Panoptes User data related to
 _media files._ (Either the Profile Avatar or Profile Header.)
 
 Input: (separate args)
