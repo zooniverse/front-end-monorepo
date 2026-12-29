@@ -24,7 +24,7 @@ import { DEFAULT_LIGHTING } from './helpers/createTileLayer'
 import getViewportBbox from './helpers/getViewportBbox'
 import loadGeoJSON from './helpers/loadGeoJSON'
 import { clearSelectedFeature, fitViewToExtent } from './helpers/mapSelection'
-import resolveViewConfig, { CODE_VIEW_DEFAULTS } from './helpers/resolveViewConfig'
+import resolveViewConfig, { CODE_VIEW_DEFAULTS, subjectViewTier } from './helpers/resolveViewConfig'
 
 import useMapCursor from './hooks/useMapCursor'
 import useMapInteractions from './hooks/useMapInteractions'
@@ -126,10 +126,9 @@ function GeoMapViewer({
   const showCoordinateSearch = controls?.coordinateSearch !== false
 
   // View settings inherit: default < workflow < subject.
-  const subjectBbox = geoJSON?.bbox
   const resolvedView = useMemo(() => (
-    resolveViewConfig(CODE_VIEW_DEFAULTS, viewConfig, { bbox: subjectBbox })
-  ), [viewConfig, subjectBbox])
+    resolveViewConfig(CODE_VIEW_DEFAULTS, viewConfig, subjectViewTier(geoJSON))
+  ), [viewConfig, geoJSON])
 
   const { map, source, layer, scaleLine, overlays, baseLayer } = useOLMap(containerRef, tileLayers, overlayLayers, currentLayerIndex, resolvedView.projection)
   const { atMaxZoom, atMinZoom } = useZoomLimits(map)
