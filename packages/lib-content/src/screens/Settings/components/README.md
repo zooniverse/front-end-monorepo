@@ -18,6 +18,24 @@ _Form._ This form allows users to view and edit their Panoptes User account's di
 
 Uses an explicit save button, with status messages.
 
+## Account Password Form
+
+Used in: Account Settings page.
+
+_Form._ ~~This form allows users to change their Panoptes User account's password.~~
+
+~~Uses an explicit save button, with status messages.~~
+
+2026.12.08: At the moment, PJC's standard `auth.changePassword()` [(link)](https://github.com/zooniverse/panoptes-javascript-client/blob/52b7165/lib/auth.js#L230) doesn't work. This is because in this chain of actions that constitutes `changePassword()`...
+
+1. Send PUT request to `/users` to change password
+2. Send DELETE to `/users/sign_out` to sign out
+3. Sign in again with new password
+
+...the Sign Out action fails, because the act of changing the password AUTOMATICALLY signs out the user, so there's nothing to sign out from.
+
+As a workaround, we can direct users to https://www.zooniverse.org/reset-password . This isn't a good workaround though, as that page requires the user to be logged out.
+
 ## Big Label
 
 Used in: all User Settings pages. (Account, Profile, Email)

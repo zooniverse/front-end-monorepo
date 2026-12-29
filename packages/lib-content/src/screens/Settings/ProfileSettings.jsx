@@ -53,10 +53,7 @@ function ProfileSettings ({
           />
         </Box>
 
-        <MaxWidthContent
-          className='Profile-Settings-Page'
-          color={{ light: 'black', dark: 'white' }}
-        >
+        <MaxWidthContent className='Profile-Settings-Page'>
           <SettingsHeading section='ProfileSettings' />
 
           <UserMediaForm
