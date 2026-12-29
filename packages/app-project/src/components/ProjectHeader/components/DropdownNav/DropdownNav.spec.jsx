@@ -50,6 +50,16 @@ describe('Component > ProjectHeader > Dropdown Nav', function () {
         'https://localhost/projects/zooniverse/snapshot-serengeti/collections'
       )
     })
+
+    it('should render each nav link as a full-width block', function () {
+      const navLinks = within(navMenu).getAllByRole('link')
+      navLinks.forEach(navLink => {
+        expect(window.getComputedStyle(navLink).display).to.equal('block')
+      })
+      // Items stretch across the list's width, rather than shrinking to their content.
+      const navList = within(navMenu).getByRole('list')
+      expect(window.getComputedStyle(navList).alignItems).to.equal('stretch')
+    })
   })
 
   describe('logged in', function () {
