@@ -20,6 +20,15 @@ const StyledDataChart = styled(DataChart)`
   }
 `
 
+function isEnglishLocale (tag) {
+  try {
+    return new Intl.Locale(tag).language === 'en'
+  } catch {
+    // Ignore language tags that Intl cannot use to format dates.
+    return false
+  }
+}
+
 function BarChart({
   data = [], // response from ERAS query
   dateInterval,
@@ -40,6 +49,12 @@ function BarChart({
   const completeData = getCompleteData(data, dateInterval)
 
   const dateRangeLabel = getDateRangeLabel(dateInterval, locale)
+  let dateLocale = locale
+  if (i18n.language === 'en' && dateInterval.period === 'day' && dateRangeLabel.tLDS.month === 'numeric' && typeof window !== 'undefined') {
+    const { language, languages } = window.navigator
+    const preferences = languages?.length ? languages : [language]
+    dateLocale = preferences.find(isEnglishLocale) || locale
+  }
 
   // with no data set gradient as 'brand'
   let gradient = 'brand'
@@ -112,7 +127,7 @@ function BarChart({
             property: 'period',
             label: dateRangeLabel.countLabel,
             render: (period, datum, datumIndex) => {
-              const date = new Date(period)
+              const label = new Date(period).toLocaleDateString(dateLocale, dateRangeLabel.tLDS)
 
               if (xAxisFrequency === X_AXIS_FREQUENCY.everyOther && datum?.index % 2 !== 0) {
                 return (
@@ -121,7 +136,7 @@ function BarChart({
                     data-testid='periodLabel'
                     textAlign='center'
                   >
-                    {date.toLocaleDateString(locale, dateRangeLabel.tLDS)}
+                    {label}
                   </Text>
                 )
               } else if (
@@ -134,13 +149,13 @@ function BarChart({
                     data-testid='periodLabel'
                     textAlign='center'
                   >
-                    {date.toLocaleDateString(locale, dateRangeLabel.tLDS)}
+                    {label}
                   </Text>
                 )
               } else {
                 return (
                   <Text data-testid='periodLabel' textAlign='center'>
-                    {date.toLocaleDateString(locale, dateRangeLabel.tLDS)}
+                    {label}
                   </Text>
                 )
               }
