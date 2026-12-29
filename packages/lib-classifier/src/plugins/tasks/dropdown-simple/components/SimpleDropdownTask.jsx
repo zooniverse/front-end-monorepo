@@ -68,6 +68,15 @@ function SimpleDropdownTask({
     setFilteredOptions(optionsToDisplay.filter((o) => exp.test(o)));
   }
 
+  // Grommet selects the highlighted option on Enter or Space, but not on Tab, and the menu
+  // stays open. On Tab, click the highlighted option so Grommet selects it and closes the menu,
+  // then let focus move on to the next element.
+  function onKeyDown(event) {
+    if (event.key === 'Tab' && event.target.getAttribute('role') === 'option') {
+      event.target.click()
+    }
+  }
+
   // onBlur() is called on focus (weird Grommet behavior)
   // Therefore, we clear our search value whenever we "focus" the input
   function onBlur() {
@@ -93,10 +102,12 @@ function SimpleDropdownTask({
         <Select
           autoFocus={autoFocus}
           disabled={disabled}
+          dropProps={{ trapFocus: false }}
           icon={<Down size='small' />}
           id={`${task.taskKey}-select`}
           labelKey='text'
           onChange={onChange}
+          onKeyDown={onKeyDown}
           onSearch={onSearch}
           onBlur={onBlur}
           options={filteredOptions}
