@@ -169,6 +169,8 @@ The projection only changes how the map is drawn. Subject GeoJSON and annotation
 
 - `units` (boolean): the unit choice for the scale line and the measure tool. Turned off, both stay in meters.
 - `coordinateSearch` (boolean): the coordinate search.
+- `measure` (boolean): the measure button.
+- `scale` (boolean): the scale line.
 
 ```javascript
 subject_viewer_config: {
