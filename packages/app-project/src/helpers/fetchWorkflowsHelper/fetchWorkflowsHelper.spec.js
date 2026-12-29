@@ -211,6 +211,44 @@ describe('Helpers > fetchWorkflowsHelper', function () {
     })
   })
 
+  describe('when the completeness statistic is by classification', function () {
+    it('should calculate completeness from classifications done, as the stats page does', async function () {
+      const workflow = {
+        id: '1',
+        completeness: 0.2,
+        classifications_count: 80,
+        configuration: {
+          level: 1,
+          stats_completeness_type: 'classification'
+        },
+        grouped: false,
+        prioritized: false,
+        links: {
+          subject_sets: ['1']
+        },
+        retirement: {
+          criteria: 'classification_count',
+          options: { count: 1 }
+        },
+        subjects_count: 100
+      }
+      const scope = nock('https://panoptes-staging.zooniverse.org/api')
+        .get('/translations')
+        .query(true)
+        .reply(200, {
+          translations: [ TRANSLATIONS[0] ]
+        })
+        .get('/workflows')
+        .query(true)
+        .reply(200, {
+          workflows: [ workflow ]
+        })
+
+      const result = await fetchWorkflowsHelper('en', ['1'])
+      expect(result[0].completeness).to.equal(0.8)
+    })
+  })
+
   describe(`when there's an error`, function () {
     let workflows
 
