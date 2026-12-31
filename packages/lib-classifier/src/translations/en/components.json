@@ -177,6 +177,7 @@
     },
     "GeoMapViewer": {
       "mapLabel": "Interactive map",
+      "mapPanelLabel": "Map",
       "imageLabel": "Image",
       "CoordinateInput": {
         "error": {

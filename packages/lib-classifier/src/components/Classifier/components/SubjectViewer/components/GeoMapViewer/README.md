@@ -181,6 +181,24 @@ subject_viewer_config: {
 }
 ```
 
+#### Panel labels
+
+`subject_viewer_config.panel_labels` (object) names the two panes a subject with a `georeference_image` opens in. Each name is optional, and a pane left blank shows its default:
+
+- `map` (string): the label on the map. The default is "Map".
+- `image` (string): the label on the image. The default is "Image".
+
+```javascript
+subject_viewer_config: {
+  panel_labels: {
+    map: 'Satellite map',
+    image: 'Air photo'
+  }
+}
+```
+
+A subject that shows the single map has no label.
+
 ### Subject Data
 
 Subjects must contain GeoJSON data. The subject's location should be a JSON file (`application/json` mime type) containing a GeoJSON `FeatureCollection`.
@@ -238,7 +256,7 @@ A subject can also preload features (for example, a point for volunteers to repo
 
 `url` is a cloud optimized GeoTIFF, and `width` and `height` are its size in pixels.
 
-A subject that carries one opens in two even panes, each a GeoMapViewer that pans and zooms on its own: the map on the left and the image on the right. The image has no place on the map yet, so its viewer measures in the image's own pixels and shows no scale line, measure button, unit choice or coordinate search. A subject without one shows the single map.
+A subject that carries one opens in two even panes, each a GeoMapViewer that pans and zooms on its own: the map on the left and the image on the right. Each pane carries a label, "Map" and "Image" unless the workflow's `panel_labels` name them. The image has no place on the map yet, so its viewer measures in the image's own pixels and shows no scale line, measure button, unit choice or coordinate search. A subject without one shows the single map.
 
 #### view
 

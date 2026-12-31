@@ -40,6 +40,7 @@ const WorkflowConfiguration = types.snapshotProcessor(
         controls: types.maybe(types.frozen({})),
         tile_layers: types.maybe(types.frozen([])),
         overlay_layers: types.maybe(types.frozen([])),
+        panel_labels: types.maybe(types.frozen({})),
         view: types.maybe(types.frozen({}))
       })
     ),
