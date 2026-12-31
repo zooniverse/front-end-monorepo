@@ -230,7 +230,14 @@ export const GeoreferenceImage = {
     }), [geoJSON])
     return <GeoMapPanes geoJSON={subject} {...args} />
   },
+  argTypes: {
+    panelLabels: {
+      name: 'Panel labels',
+      description: 'The names shown on the map and the image. A blank name shows the default.'
+    }
+  },
   args: {
+    panelLabels: { map: 'Map', image: 'Image' },
     tileLayers: ANTARCTIC_LAYERS,
     viewConfig: { projection: 'EPSG:3031' },
     geoJSON: {

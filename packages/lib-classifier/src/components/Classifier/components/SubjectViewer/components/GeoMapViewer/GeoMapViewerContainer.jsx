@@ -33,6 +33,7 @@ export function storeMapper(classifierStore) {
   const overlayLayers = Array.isArray(configuredOverlayLayers) ? configuredOverlayLayers : EMPTY_OVERLAY_LAYERS
   const controls = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.controls
   const viewConfig = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.view
+  const panelLabels = classifierStore.workflows?.active?.configuration?.subject_viewer_config?.panel_labels
 
   const latest = subject?.stepHistory.latest
 
@@ -42,6 +43,7 @@ export function storeMapper(classifierStore) {
     latest,
     loadingState,
     overlayLayers,
+    panelLabels,
     subject,
     tileLayers,
     viewConfig
@@ -68,17 +70,30 @@ const Panes = styled.div`
   height: 100%;
 `
 
-export function GeoMapPanes ({ geoJSON = undefined, ...mapProps }) {
+function panelName (name, fallback) {
+  return (typeof name === 'string' && name.trim()) || fallback
+}
+
+export function GeoMapPanes ({ geoJSON = undefined, panelLabels = undefined, ...mapProps }) {
   const { t } = useTranslation('components')
   const image = useMemo(() => imageViewerProps(geoJSON?.georeference_image), [geoJSON])
+  const mapLabel = panelName(panelLabels?.map, t('SubjectViewer.GeoMapViewer.mapPanelLabel'))
+  const imageLabel = panelName(panelLabels?.image, t('SubjectViewer.GeoMapViewer.imageLabel'))
 
   return (
     <Panes>
-      <GeoMapViewer geoJSON={geoJSON} {...mapProps} />
+      <GeoMapViewer
+        geoJSON={geoJSON}
+        panelColor='accent-2'
+        panelLabel={image ? mapLabel : undefined}
+        {...mapProps}
+      />
       {image && (
         <GeoMapViewer
           controls={IMAGE_CONTROLS}
-          label={t('SubjectViewer.GeoMapViewer.imageLabel')}
+          label={imageLabel}
+          panelColor='accent-1'
+          panelLabel={imageLabel}
           {...image}
         />
       )}
@@ -89,7 +104,8 @@ export function GeoMapPanes ({ geoJSON = undefined, ...mapProps }) {
 GeoMapPanes.propTypes = {
   geoJSON: shape({
     georeference_image: shape({ url: string, width: number, height: number })
-  })
+  }),
+  panelLabels: shape({ image: string, map: string })
 }
 
 function GeoMapViewerContainer ({
@@ -102,6 +118,7 @@ function GeoMapViewerContainer ({
     latest,
     loadingState,
     overlayLayers,
+    panelLabels,
     subject,
     tileLayers,
     viewConfig
@@ -178,6 +195,7 @@ function GeoMapViewerContainer ({
         geoDrawingTask={geoDrawingTask}
         geoJSON={geoJSONData}
         overlayLayers={overlayLayers}
+        panelLabels={panelLabels}
         viewConfig={viewConfig}
         subjectId={subject.id}
         tileLayers={tileLayers}

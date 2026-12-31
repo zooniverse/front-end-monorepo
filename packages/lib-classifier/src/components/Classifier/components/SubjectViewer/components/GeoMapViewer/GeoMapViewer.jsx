@@ -13,6 +13,7 @@ import CoordinateInput from './components/CoordinateInput'
 import LayerControl from './components/LayerControl'
 import MeasureButton from './components/MeasureButton'
 import OverlayLayerControl from './components/OverlayLayerControl'
+import PanelLabel from './components/PanelLabel'
 import RecenterButton from './components/RecenterButton'
 import ResetButton from './components/ResetButton'
 import TileLoadStatus from './components/TileLoadStatus'
@@ -88,6 +89,8 @@ function GeoMapViewer({
   onMapReady = undefined,
   onSelectedFeatureChange = undefined,
   overlayLayers = EMPTY_OVERLAY_LAYERS,
+  panelColor = undefined,
+  panelLabel = undefined,
   tileLayers = EMPTY_TILE_LAYERS,
   viewConfig = undefined
 }) {
@@ -324,6 +327,7 @@ function GeoMapViewer({
 
   return (
     <StyledBox forwardedAs='section' fill>
+      {panelLabel && <PanelLabel color={panelColor} label={panelLabel} />}
       <ControlsBox align='end'>
         <ZoomInButton disabled={atMaxZoom} onClick={() => handleZoom(1)} />
         <ZoomOutButton disabled={atMinZoom} onClick={() => handleZoom(-1)} />
@@ -391,6 +395,8 @@ GeoMapViewer.propTypes = {
       fill: shape({ color: string })
     })
   })),
+  panelColor: string,
+  panelLabel: string,
   tileLayers: arrayOf(shape({
     type: string.isRequired,
     label: string,

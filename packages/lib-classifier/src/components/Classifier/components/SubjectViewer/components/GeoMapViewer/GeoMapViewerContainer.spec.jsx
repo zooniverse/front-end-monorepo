@@ -92,6 +92,16 @@ describe('Component > GeoMapViewerContainer > storeMapper', function () {
     expect(result.controls).to.deep.equal(controls)
   })
 
+  it('forwards panel_labels from a real WorkflowConfiguration as the panelLabels prop', function () {
+    const panelLabels = { map: 'Basemap', image: 'Air photo' }
+    const configuration = WorkflowConfiguration.create({
+      subject_viewer: 'geoMap',
+      subject_viewer_config: { panel_labels: panelLabels }
+    })
+    const result = storeMapper(buildStore({ workflows: { active: { configuration } } }))
+    expect(result.panelLabels).to.deep.equal(panelLabels)
+  })
+
   it('leaves viewConfig undefined when the workflow sets no view', function () {
     expect(storeMapper(buildStore()).viewConfig).to.equal(undefined)
   })
@@ -185,6 +195,7 @@ describe('Component > GeoMapViewerContainer > GeoMapPanes', function () {
   const geoJSON = { type: 'FeatureCollection', features: [] }
   const georeferenceImage = { url: 'https://foo.bar/image.tif', width: 2048, height: 1024 }
   const regions = () => screen.getAllByRole('region').map(region => region.getAttribute('aria-label'))
+  const panelLabels = () => screen.getAllByTestId('geomap-panel-label').map(label => label.textContent)
 
   it('shows the single map for a subject with no image to georeference', function () {
     render(<GeoMapPanes geoJSON={geoJSON} />)
@@ -201,5 +212,36 @@ describe('Component > GeoMapViewerContainer > GeoMapPanes', function () {
     expect(screen.getAllByRole('button', { name: 'Zoom in on subject' })).to.have.lengthOf(2)
     expect(screen.getAllByRole('button', { name: 'Measure distance' })).to.have.lengthOf(1)
     expect(screen.getAllByText('Units')).to.have.lengthOf(1)
+  })
+
+  it('shows no panel label on the single map', function () {
+    render(<GeoMapPanes geoJSON={geoJSON} />)
+    expect(screen.queryByTestId('geomap-panel-label')).to.equal(null)
+  })
+
+  it('labels the two panels Map and Image by default', function () {
+    render(<GeoMapPanes geoJSON={{ ...geoJSON, georeference_image: georeferenceImage }} />)
+    expect(panelLabels()).to.deep.equal(['Map', 'Image'])
+  })
+
+  it('labels the panels with the names the workflow sets', function () {
+    render(
+      <GeoMapPanes
+        geoJSON={{ ...geoJSON, georeference_image: georeferenceImage }}
+        panelLabels={{ map: 'Basemap', image: 'Air photo' }}
+      />
+    )
+    expect(panelLabels()).to.deep.equal(['Basemap', 'Air photo'])
+    expect(regions()).to.deep.equal(['Interactive map', 'Air photo'])
+  })
+
+  it('keeps the default for a name the workflow leaves blank', function () {
+    render(
+      <GeoMapPanes
+        geoJSON={{ ...geoJSON, georeference_image: georeferenceImage }}
+        panelLabels={{ map: '  ', image: null }}
+      />
+    )
+    expect(panelLabels()).to.deep.equal(['Map', 'Image'])
   })
 })
